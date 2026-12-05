@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jueves #10 · Noche Mágica de Diciembre ✨</title>
+  <style>
+    :root {
+      --bg1: #060b1d;
+      --bg2: #121c3a;
+      --bg3: #1f0c2e;
+      --pink: #f472b6;
+      --gold: #fcd34d;
+      --mint: #34d399;
+      --glass: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 50%, var(--bg3) 100%);
+      color: #fff;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding: 20px 16px 48px;
+    }
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 auto;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(252, 211, 77, 0.18);
+      border: 1px solid rgba(252, 211, 77, 0.45);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: 27px;
+      line-height: 1.18;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fde68a, #f9a8d4, #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub {
+      font-size: 13px;
+      color: rgba(233, 213, 255, 0.86);
+      line-height: 1.5;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 18px;
+    }
+    .tab-btn {
+      border: none;
+      border-radius: 13px;
+      padding: 9px 6px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(236, 72, 153, 0.4);
+    }
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 11%;
+      background: linear-gradient(90deg, #f472b6, #fcd34d, #34d399);
+      transition: width 0.35s ease;
+    }
+    .tree-stage {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      border-radius: 20px;
+      background: radial-gradient(circle at 50% 20%, rgba(252, 211, 77, 0.16), rgba(8, 12, 30, 0.85));
+      border: 1px solid rgba(252, 211, 77, 0.25);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .ornament {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.25s, background 0.25s;
+    }
+    .ornament.lit {
+      background: linear-gradient(135deg, #f59e0b, #ec4899);
+      border-color: #fff;
+      box-shadow: 0 0 22px rgba(252, 211, 77, 0.9);
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+    .memory-box {
+      text-align: left;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .memory-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .memory-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+    .memory-text {
+      font-size: 13px;
+      color: rgba(255, 240, 250, 0.9);
+      line-height: 1.5;
+      margin-top: 6px;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      box-shadow: 0 10px 24px rgba(236, 72, 153, 0.35);
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .game-area {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #0b1330, #230f3d);
+      border: 2px solid rgba(252, 211, 77, 0.35);
+      overflow: hidden;
+    }
+    .flake-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(252, 211, 77, 0.7);
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(252, 211, 77, 0.55);
+    }
+    .globe {
+      width: 170px;
+      height: 170px;
+      margin: 8px auto 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.35), rgba(139,92,246,0.28) 55%, rgba(15,23,42,0.85));
+      border: 3px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 34px rgba(244, 114, 182, 0.45), inset 0 0 24px rgba(255,255,255,0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .globe.shake {
+      animation: wobble 0.45s ease;
+    }
+    @keyframes wobble {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-10deg) scale(1.06); }
+      50% { transform: rotate(10deg) scale(1.08); }
+      75% { transform: rotate(-6deg) scale(1.04); }
+    }
+    .ticket {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(236, 72, 153, 0.25));
+      border: 2px dashed var(--gold);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas"></canvas>
+
+  <div class="wrap">
+    <div class="pill">🎄 Jueves #10 · 3 de Diciembre de 2026</div>
+    <h1>Noche Mágica de Diciembre ✨</h1>
+    <p class="sub">Primer jueves de diciembre juntos, mi Reyna hermosa. Enciende las 10 luces del árbol o atrapa 10 copos mágicos para abrir tu Bola de Nieve secreta.</p>
+
+    <div class="card" style="padding: 12px 16px;">
+      <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800;">
+        <span style="color:#fbcfe8;">✨ Magia de Diciembre</span>
+        <span id="pctLabel" style="color:#fcd34d;">11%</span>
+      </div>
+      <div class="progress-bar"><div id="pctFill" class="progress-fill"></div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tree', this)">🎄 Árbol (1/10)</button>
+      <button class="tab-btn" onclick="switchTab('game', this)">❄️ Copos (0)</button>
+      <button class="tab-btn" onclick="switchTab('globe', this)" id="globeTabBtn">🔮 Bola Secreta</button>
+    </div>
+
+    <!-- TAB 1: INTERACTIVE TREE -->
+    <div id="tab-tree" class="card">
+      <div class="tree-stage" id="treeStage">
+        <svg viewBox="0 0 100 100" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;">
+          <polygon points="50,10 18,86 82,86" fill="rgba(16,185,129,0.22)" stroke="rgba(52,211,153,0.55)" stroke-width="1.2" />
+          <rect x="45" y="86" width="10" height="10" rx="2" fill="rgba(180,83,9,0.7)" />
+        </svg>
+      </div>
+      <div class="memory-box">
+        <div class="memory-tag" id="memTag">Luz #1 de 10</div>
+        <div class="memory-title" id="memTitle">⭐ Nuestra Primera Navidad Juntos</div>
+        <div class="memory-text" id="memText">Diciembre nunca se había sentido tan bonito como ahora que lo empiezo tomado de tu mano, mi amor.</div>
+      </div>
+      <button class="btn" id="nextLightBtn" onclick="lightNextOrnament()">✨ Encender siguiente luz del árbol</button>
+    </div>
+
+    <!-- TAB 2: SNOWFLAKE CATCHING GAME -->
+    <div id="tab-game" class="card hidden">
+      <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:8px; color:#fde68a;">
+        <span>❄️ Copos atrapados: <strong id="caughtLbl">0</strong>/10</span>
+        <span>¡Tócalos antes que caigan!</span>
+      </div>
+      <div class="game-area" id="gameArea"></div>
+      <button class="btn" onclick="resetGame()" style="background:rgba(255,255,255,0.14); box-shadow:none;">🔄 Reiniciar juego</button>
+    </div>
+
+    <!-- TAB 3: SECRET SNOW GLOBE & LETTER -->
+    <div id="tab-globe" class="card hidden">
+      <div class="globe" id="snowGlobe" onclick="shakeGlobe()">
+        <div style="font-size:42px;">🔮❄️</div>
+        <div style="font-size:11px; font-weight:800; color:#fde68a; margin-top:4px;">TOCA PARA AGITAR</div>
+      </div>
+      <div id="globeQuote" style="font-size:13px; color:#fbcfe8; font-weight:700; min-height:36px;">
+        Agita tu bola de nieve de diciembre para ver tu deseo secreto 💜
+      </div>
+
+      <div class="memory-box" style="margin-top:14px;">
+        <div class="memory-tag">💌 Carta del Jueves #10 · Diciembre</div>
+        <div class="memory-title">Mi deseo de diciembre eres tú 💜</div>
+        <div class="memory-text">
+          Mi Reyna preciosa, llegamos al décimo jueves juntos y a nuestro primer diciembre oficial como novios. Quiero ver luces navideñas contigo, tomar chocolate caliente, abrazarte fuerte cuando haga frío y recordarte cada día que eres lo más hermoso que me pasó en este año. Te amo infinito mua 😘🎄
+        </div>
+      </div>
+
+      <div class="ticket">
+        <div style="font-size:11px; font-weight:900; color:#fcd34d; letter-spacing:0.08em;">🎟️ CUPÓN DEL JUEVES #9</div>
+        <div style="font-size:16px; font-weight:900; margin-top:4px;">Noche de Luces, Chocolate Caliente & Abrazos de Diciembre ☕🎄</div>
+        <div style="font-size:11px; color:rgba(255,255,255,0.85); margin-top:4px;">Código: <strong>JUEVES-10-DICIEMBRE</strong> · Disponible en tu Cartera de Cupones</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ORNAMENTS = [
+      { id: 1, x: 50, y: 15, emoji: "⭐", title: "Nuestra Primera Navidad Juntos", text: "Diciembre nunca se había sentido tan bonito como ahora que lo empiezo tomado de tu mano, mi amor.", freq: 523.25 },
+      { id: 2, x: 40, y: 31, emoji: "💖", title: "Tu Corazón Tan Noble", text: "Admiro tu forma tan tierna de querer, tu paciencia y la luz que llevas donde vayas.", freq: 587.33 },
+      { id: 3, x: 60, y: 31, emoji: "🧠", title: "Orgulloso de Tu Exposición", text: "Ayer te luciste como la psicóloga brillante que eres; siempre voy a estar en primera fila aplaudiéndote.", freq: 659.25 },
+      { id: 4, x: 32, y: 49, emoji: "☕", title: "Tardes de Frío y Cafecito", text: "En diciembre el frío es la excusa perfecta para pegarme a ti y no soltarte.", freq: 783.99 },
+      { id: 5, x: 50, y: 49, emoji: "🎁", title: "Mi Mejor Regalo del Año", text: "No necesito envoltorios: haberte conocido en enero y hacerte mi novia en agosto fue mi regalo entero.", freq: 880.0 },
+      { id: 6, x: 68, y: 49, emoji: "❄️", title: "Nieve Mágica para Ti", text: "Cada vez que veas nieve caer en PixelLove acuérdate que estoy pensando en sacarte una sonrisa.", freq: 987.77 },
+      { id: 7, x: 26, y: 70, emoji: "🎶", title: "Nuestras Canciones & Risas", text: "Me encanta reírme contigo de cualquier bobada hasta que nos duela la barriga.", freq: 1046.5 },
+      { id: 8, x: 50, y: 70, emoji: "👑", title: "Reina de Mi Año 2026", text: "De principio a fin, este año lleva tu nombre y tu sonrisa en cada página bonita.", freq: 1174.66 },
+      { id: 9, x: 74, y: 70, emoji: "🤗", title: "Tus Abrazos Que Todo Lo Curan", text: "No importa cómo haya estado la semana, un abrazo tuyo lo reinicia todo bonito.", freq: 1318.51 },
+      { id: 10, x: 50, y: 84, emoji: "✨", title: "Jueves #10 Cumplido", text: "Diez jueves cumpliendo nuestro pacto de amor, y los que faltan para toda la vida mua 😘", freq: 1396.91 }
+    ];
+
+    const GLOBE_WISHES = [
+      "✨ Deseo #1: Ver las luces navideñas contigo tomados de la mano 💜",
+      "☕ Deseo #2: Un chocolate caliente y mil besitos bajo cobija calientita 😘",
+      "📸 Deseo #3: Muchas fotos bonitas de nuestra primera Navidad juntos 🎄",
+      "❤️ Deseo #4: Seguir celebrando cada jueves contigo todo el próximo año ✨"
+    ];
+
+    const lit = new Set([1]);
+    let caught = 0;
+    let wishIdx = 0;
+    let gameTimer = null;
+
+    function chime(freq) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "triangle";
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.45);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 0.46);
+      } catch {}
+    }
+
+    function updateHud() {
+      const pct = Math.min(100, Math.round((lit.size / 10) * 55 + (Math.min(caught, 10) / 10) * 45));
+      document.getElementById("pctLabel").textContent = pct + "%";
+      document.getElementById("pctFill").style.width = Math.max(11, pct) + "%";
+      document.querySelectorAll(".tab-btn")[0].textContent = `🎄 Árbol (${lit.size}/10)`;
+      document.querySelectorAll(".tab-btn")[1].textContent = `❄️ Copos (${caught})`;
+      if (lit.size === 10) {
+        document.getElementById("nextLightBtn").textContent = "🔮 ¡Árbol completo! Abrir Bola Secreta →";
+      }
+    }
+
+    function renderTree() {
+      const stage = document.getElementById("treeStage");
+      stage.querySelectorAll(".ornament").forEach(el => el.remove());
+      ORNAMENTS.forEach(o => {
+        const btn = document.createElement("button");
+        btn.className = "ornament" + (lit.has(o.id) ? " lit" : "");
+        btn.style.left = o.x + "%";
+        btn.style.top = o.y + "%";
+        btn.textContent = o.emoji;
+        btn.onclick = () => selectOrnament(o);
+        stage.appendChild(btn);
+      });
+    }
+
+    function selectOrnament(o) {
+      chime(o.freq);
+      lit.add(o.id);
+      document.getElementById("memTag").textContent = `Luz #${o.id} de 10`;
+      document.getElementById("memTitle").textContent = `${o.emoji} ${o.title}`;
+      document.getElementById("memText").textContent = o.text;
+      renderTree();
+      updateHud();
+    }
+
+    function lightNextOrnament() {
+      const next = ORNAMENTS.find(o => !lit.has(o.id));
+      if (next) {
+        selectOrnament(next);
+      } else {
+        switchTab("globe", document.getElementById("globeTabBtn"));
+      }
+    }
+
+    function switchTab(name, btn) {
+      ["tree", "game", "globe"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+      });
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (name === "game") startGame(); else stopGame();
+    }
+
+    function startGame() {
+      stopGame();
+      const area = document.getElementById("gameArea");
+      const icons = ["❄️", "✨", "🎄", "💖", "⭐", "🎁"];
+      gameTimer = setInterval(() => {
+        if (area.children.length >= 6) return;
+        const b = document.createElement("button");
+        b.className = "flake-btn";
+        b.textContent = icons[Math.floor(Math.random() * icons.length)];
+        const x = 12 + Math.random() * 76;
+        let y = -10;
+        const speed = 3 + Math.random() * 2.5;
+        b.style.left = x + "%";
+        b.style.top = y + "%";
+        b.onpointerdown = () => {
+          chime(660 + (caught % 6) * 110);
+          caught++;
+          document.getElementById("caughtLbl").textContent = caught;
+          b.remove();
+          updateHud();
+        };
+        area.appendChild(b);
+        const fall = setInterval(() => {
+          y += speed;
+          b.style.top = y + "%";
+          if (y > 108 || !b.isConnected) {
+            clearInterval(fall);
+            if (b.isConnected) b.remove();
+          }
+        }, 70);
+      }, 450);
+    }
+
+    function stopGame() {
+      if (gameTimer) { clearInterval(gameTimer); gameTimer = null; }
+    }
+
+    function resetGame() {
+      caught = 0;
+      document.getElementById("caughtLbl").textContent = "0";
+      document.getElementById("gameArea").innerHTML = "";
+      updateHud();
+    }
+
+    function shakeGlobe() {
+      chime(880 + wishIdx * 120);
+      const g = document.getElementById("snowGlobe");
+      g.classList.remove("shake");
+      void g.offsetWidth;
+      g.classList.add("shake");
+      document.getElementById("globeQuote").textContent = GLOBE_WISHES[wishIdx % GLOBE_WISHES.length];
+      wishIdx++;
+    }
+
+    // Snowfall canvas
+    (function initSnow() {
+      const c = document.getElementById("snowCanvas");
+      const ctx = c.getContext("2d");
+      const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
+      resize();
+      window.addEventListener("resize", resize);
+      const flakes = Array.from({ length: 45 }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        r: 1.2 + Math.random() * 2.6,
+        vy: 0.6 + Math.random() * 1.1,
+        vx: (Math.random() - 0.5) * 0.5
+      }));
+      function draw() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.x += f.vx;
+          if (f.y > c.height + 6) { f.y = -6; f.x = Math.random() * c.width; }
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255,0.55)";
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    renderTree();
+    updateHud();
+  </script>
+</body>
+</html>

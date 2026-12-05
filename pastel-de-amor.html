@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Para Ti · Te Amo Demasiado ❤️✨</title>
+  <style>
+    :root {
+      --bg1: #160412;
+      --bg2: #2d0923;
+      --bg3: #120419;
+      --rose: #fb7185;
+      --pink: #f472b6;
+      --gold: #fde68a;
+      --glass: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 182, 217, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #3b0b2d 0%, var(--bg1) 52%, var(--bg3) 100%);
+      color: #fff;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding: 18px 14px 56px;
+    }
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+    }
+    /* Intro Gate */
+    .intro-screen {
+      min-height: 86dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 20px 10px;
+    }
+    .seal-btn {
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 228, 238, 0.7);
+      background: radial-gradient(circle at 30% 30%, #fda4af, #ec4899 55%, #9d174d 100%);
+      box-shadow: 0 0 45px rgba(244, 63, 94, 0.72), 0 0 90px rgba(236, 72, 153, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      animation: heartbeat 1.5s infinite ease-in-out;
+      transition: transform 0.15s;
+    }
+    .seal-btn:active { transform: scale(0.88); }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.07); }
+      45% { transform: scale(0.99); }
+      65% { transform: scale(1.09); }
+    }
+    .dots { display: flex; gap: 10px; }
+    .dot {
+      width: 34px; height: 8px; border-radius: 99px;
+      background: rgba(255,255,255,0.2);
+      transition: all 0.3s;
+    }
+    .dot.on { background: var(--gold); box-shadow: 0 0 12px var(--gold); }
+
+    .pill {
+      display: inline-flex;
+      margin: 0 auto;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(244, 114, 182, 0.2);
+      border: 1px solid rgba(244, 114, 182, 0.5);
+      color: #fbcfe8;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: 29px;
+      line-height: 1.15;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ffe4e6, #f9a8d4, #fde68a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub {
+      font-size: 13.5px;
+      color: rgba(255, 228, 240, 0.88);
+      line-height: 1.5;
+    }
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 18px;
+    }
+    .tab-btn {
+      border: none;
+      border-radius: 13px;
+      padding: 10px 4px;
+      background: transparent;
+      color: rgba(255,255,255,0.8);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #f43f5e, #c026d3);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(244, 63, 94, 0.45);
+    }
+
+    /* Heart Reactor */
+    .heart-core {
+      width: 136px;
+      height: 136px;
+      margin: 10px auto 14px;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.55);
+      background: radial-gradient(circle at 35% 30%, #fda4af, #f43f5e 60%, #9d174d);
+      box-shadow: 0 0 36px rgba(244, 63, 94, 0.65);
+      font-size: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s;
+    }
+    .heart-core:active { transform: scale(0.86); }
+    .quote-stage {
+      min-height: 76px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff1f2;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .meter-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 99px;
+      background: rgba(0,0,0,0.45);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 15%;
+      background: linear-gradient(90deg, #fb7185, #f472b6, #fde68a);
+      transition: width 0.25s ease;
+    }
+
+    /* Flip Cards Grid */
+    .reasons-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .flip-card {
+      min-height: 114px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(244, 114, 182, 0.4);
+      background: linear-gradient(145deg, rgba(244, 63, 94, 0.22), rgba(147, 51, 234, 0.28));
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.25s, background 0.25s, border-color 0.25s;
+    }
+    .flip-card.flipped {
+      background: rgba(255, 241, 246, 0.16);
+      border-color: var(--gold);
+      transform: scale(1.02);
+    }
+    .flip-front-emoji { font-size: 28px; }
+    .flip-front-title { font-size: 13px; font-weight: 800; color: #ffe4e6; }
+    .flip-back-text { font-size: 12px; color: #fef3c7; line-height: 1.38; font-weight: 600; }
+
+    /* Kiss Catch Game */
+    .game-box {
+      position: relative;
+      width: 100%;
+      height: 270px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #1b0520, #34092d);
+      border: 2px solid rgba(251, 113, 133, 0.45);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .kiss-target {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 228, 238, 0.7);
+      background: rgba(244, 63, 94, 0.28);
+      font-size: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.65);
+    }
+
+    /* Scratch Card */
+    .scratch-wrap {
+      position: relative;
+      width: 100%;
+      height: 146px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #2a0720, #3f0b32);
+      border: 2px solid rgba(253, 230, 138, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #f43f5e, #c026d3);
+      box-shadow: 0 10px 24px rgba(244, 63, 94, 0.4);
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="wrap">
+    <!-- INTRO GATE: TAP HEART 3 TIMES -->
+    <section id="introSection" class="intro-screen">
+      <div class="pill">🍰 Sorpresa Solo Porque Sí · Para Mi Hermosa ❤️</div>
+      <h1>¡Escaneaste el secreto del postre! ✨</h1>
+      <p class="sub">
+        Perdón por no darte flores hoy, pero aquí tienes un <strong>postrecito para mi hermosa</strong>... Toca este corazón <strong>3 veces</strong> para abrir todo lo que siento por ti.
+      </p>
+      <button class="seal-btn" onclick="tapIntroHeart()">
+        <span style="font-size:52px; line-height:1;">❤️</span>
+        <span id="introCounter" style="font-size:11px; font-weight:900; letter-spacing:0.06em; margin-top:6px; color:#fff;">
+          3 TOQUES
+        </span>
+      </button>
+      <div class="dots">
+        <div id="d1" class="dot"></div>
+        <div id="d2" class="dot"></div>
+        <div id="d3" class="dot"></div>
+      </div>
+    </section>
+
+    <!-- MAIN INTERACTIVE EXPERIENCE -->
+    <section id="mainSection" class="hidden" style="display:flex; flex-direction:column; gap:15px;">
+      <div class="pill">💖 Hecho con Todo Mi Corazón Para Ti</div>
+      <h1>Te Amo Demasiado, Mi Vida ❤️</h1>
+      <p class="sub">No hace falta ningún motivo para recordarte que te adoro, que me encantas entera y que eres mi mayor felicidad.</p>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('heart', this)">❤️ Latidos</button>
+        <button class="tab-btn" onclick="switchTab('reasons', this)">✨ Me Encantas</button>
+        <button class="tab-btn" onclick="switchTab('letter', this)">💌 Raspa & Besos</button>
+      </div>
+
+      <!-- TAB 1: INTERACTIVE HEART REACTOR -->
+      <div id="tab-heart" class="card">
+        <div style="font-size:12px; font-weight:800; color:#fde68a;">
+          Toca el corazón todas las veces que quieras (<span id="tapTotal">0</span> latidos)
+        </div>
+        <button class="heart-core" id="heartCore" onclick="pulseLove(event)">💖</button>
+        <div class="quote-stage" id="loveQuote">
+          «Te amo demasiado, te adoro con toda mi alma y me encantas más de lo que te imaginas mua 😘»
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:800; margin-top:12px; color:#fbcfe8;">
+          <span>Nivel de cuánto me encantas</span>
+          <span id="lovePct" style="color:#fde68a;">100%</span>
+        </div>
+        <div class="meter-track"><div id="loveFill" class="meter-fill"></div></div>
+        <button class="btn" onclick="fireConfettiBurst()">🎉 ¡Explotar lluvia de corazones!</button>
+      </div>
+
+      <!-- TAB 2: 8 FLIP CARDS OF WHY I ADORE YOU -->
+      <div id="tab-reasons" class="card hidden">
+        <div style="font-size:13px; font-weight:800; color:#fde68a;">
+          Toca cada tarjeta para descubrir por qué me encantas (<span id="flippedCount">0</span>/8)
+        </div>
+        <div class="reasons-grid" id="reasonsGrid"></div>
+      </div>
+
+      <!-- TAB 3: MINI-GAME + SCRATCH-OFF SECRET LETTER -->
+      <div id="tab-letter" class="card hidden">
+        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:#fde68a;">
+          <span>😘 Atrapa besitos: <strong id="kissScore">0</strong>/10</span>
+          <span>¡Tócalos!</span>
+        </div>
+        <div class="game-box" id="kissGameBox"></div>
+
+        <div style="margin-top:16px; font-size:12px; font-weight:900; color:#fbcfe8; text-transform:uppercase; letter-spacing:0.06em;">
+          ✨ Raspa con tu dedo tu mensaje secreto ✨
+        </div>
+        <div class="scratch-wrap">
+          <div style="font-size:13px; font-weight:900; color:#fde68a;">💌 PARA MI HERMOSA</div>
+          <div style="font-size:13px; color:#fff; line-height:1.45; margin-top:6px; font-weight:600;">
+            Perdón por no darte flores hoy, pero es un postrecito hecho con todo mi amor para mi hermosa. Te amo demasiado, te adoro y me encantas entera mua 😘❤️ — Darío
+          </div>
+          <canvas id="scratchCanvas" width="340" height="146"></canvas>
+        </div>
+        <button class="btn" id="revealBtn" onclick="revealScratch()" style="background:rgba(255,255,255,0.14); box-shadow:none; padding:10px; font-size:12px;">
+          ✨ Tocar aquí para revelar el mensaje completo
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const LOVE_PHRASES = [
+      "«Te amo demasiado, eres lo más precioso que tengo en toda mi vida ❤️»",
+      "«Me encantas entera: tu sonrisa, tu voz, tu ternura y tu corazón bonito ✨»",
+      "«Te adoro con toda mi alma, no tienes idea de lo feliz que me haces 💖»",
+      "«Cada vez que te miro confirmo que eres la mujer más hermosa del universo 👑»",
+      "«Abrazarte es mi lugar favorito del mundo entero, nunca quiero soltarte 🤗»",
+      "«Me derrites en un segundo con esa carita tan dulce que tienes 😘»",
+      "«Te amo hoy, mañana y todos los días que vengan juntitos 💜»",
+      "«Eres mi paz, mi alegría y el motivo por el que sonrío hasta sin darme cuenta 🌸»",
+      "«Me encantas cuando ríes, cuando hablas emocionada y cuando te dejas consentir 🥰»",
+      "«Gracias por existir y por dejarme amarte tan bonito, mi Reyna preciosa ❤️✨»",
+      "«Te adoro infinito, mua mua mua y mil besitos más para ti 😘💖»",
+      "«Contigo todo es más dulce que cualquier pastel del mundo 🎂💜»"
+    ];
+
+    const REASONS = [
+      { emoji: "😊", title: "Tu Sonrisa", back: "Me ilumina el alma entera apenas aparece; es mi medicina favorita." },
+      { emoji: "👀", title: "Tus Ojitos", back: "Tienen un brillo tan hermoso que me dejan completamente enamorado." },
+      { emoji: "🤗", title: "Tus Abrazos", back: "Donde desaparece cualquier cansancio y todo se vuelve paz." },
+      { emoji: "💖", title: "Tu Corazón", back: "Tan noble, dulce y lleno de amor verdadero. Te adoro por quien eres." },
+      { emoji: "😂", title: "Tu Risa", back: "Mi sonido favorito del universo; haría mil locuras solo por escucharla." },
+      { emoji: "🌸", title: "Tu Ternura", back: "Me encantas en cada gesto chiquito y en tu forma tan linda de querer." },
+      { emoji: "👑", title: "Tu Esencia", back: "Brillante, auténtica y preciosa por dentro y por fuera." },
+      { emoji: "❤️", title: "Todo de Ti", back: "Te amo demasiado, te adoro y te elijo mil veces sin dudarlo mua 😘" }
+    ];
+
+    let introTaps = 0;
+    let loveTaps = 0;
+    let flippedSet = new Set();
+    let kissScore = 0;
+    let kissTimer = null;
+    let scratchReady = false;
+
+    // Gentle Web Audio chime
+    function playTone(freq) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 0.42);
+      } catch {}
+    }
+
+    // Floating hearts & burst particles canvas
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d");
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    const particles = [];
+    const bgHearts = Array.from({ length: 24 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      s: 10 + Math.random() * 14,
+      vy: 0.4 + Math.random() * 0.7,
+      a: 0.14 + Math.random() * 0.22,
+      ch: ["❤️", "💖", "✨", "💜"][Math.floor(Math.random() * 4)]
+    }));
+
+    function spawnBurst(x, y, count = 18) {
+      const icons = ["❤️", "💖", "😘", "✨", "💜", "🌸"];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.35;
+        const spd = 2.5 + Math.random() * 5.2;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd - 1.5,
+          life: 1,
+          size: 16 + Math.random() * 12,
+          ch: icons[Math.floor(Math.random() * icons.length)]
+        });
+      }
+    }
+
+    function fireConfettiBurst() {
+      playTone(880);
+      setTimeout(() => playTone(1046.5), 110);
+      spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.38, 32);
+    }
+
+    function animateFx() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const h of bgHearts) {
+        h.y -= h.vy;
+        if (h.y < -20) { h.y = canvas.height + 20; h.x = Math.random() * canvas.width; }
+        ctx.globalAlpha = h.a;
+        ctx.font = `${h.s}px sans-serif`;
+        ctx.fillText(h.ch, h.x, h.y);
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12;
+        p.life -= 0.022;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.font = `${p.size}px sans-serif`;
+        ctx.fillText(p.ch, p.x, p.y);
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animateFx);
+    }
+    animateFx();
+
+    function tapIntroHeart() {
+      introTaps++;
+      playTone(523.25 + introTaps * 160);
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 16);
+      const d = document.getElementById("d" + introTaps);
+      if (d) d.classList.add("on");
+      const left = 3 - introTaps;
+      document.getElementById("introCounter").textContent = left > 0 ? `${left} ${left === 1 ? "TOQUE" : "TOQUES"}` : "¡TE AMO!";
+      if (introTaps >= 3) {
+        setTimeout(() => {
+          document.getElementById("introSection").classList.add("hidden");
+          document.getElementById("mainSection").classList.remove("hidden");
+          fireConfettiBurst();
+        }, 280);
+      }
+    }
+
+    function pulseLove(e) {
+      loveTaps++;
+      playTone(587.33 + (loveTaps % 7) * 95);
+      const x = e.clientX || window.innerWidth / 2;
+      const y = e.clientY || window.innerHeight / 2;
+      spawnBurst(x, y, 14);
+      document.getElementById("tapTotal").textContent = loveTaps;
+      document.getElementById("loveQuote").textContent = LOVE_PHRASES[loveTaps % LOVE_PHRASES.length];
+      const pct = loveTaps >= 12 ? "∞ INFINITO" : `${100 + loveTaps * 100}%`;
+      document.getElementById("lovePct").textContent = pct;
+      document.getElementById("loveFill").style.width = `${Math.min(100, 15 + loveTaps * 8)}%`;
+    }
+
+    function renderReasons() {
+      const grid = document.getElementById("reasonsGrid");
+      grid.innerHTML = "";
+      REASONS.forEach((r, idx) => {
+        const isFlipped = flippedSet.has(idx);
+        const card = document.createElement("button");
+        card.className = "flip-card" + (isFlipped ? " flipped" : "");
+        card.innerHTML = isFlipped
+          ? `<div style="font-size:18px;">${r.emoji}</div><div class="flip-back-text">${r.back}</div>`
+          : `<div class="flip-front-emoji">${r.emoji}</div><div class="flip-front-title">${r.title}</div><div style="font-size:10px;color:#fbcfe8;">Toca para ver ✨</div>`;
+        card.onclick = (ev) => {
+          playTone(659.25 + idx * 75);
+          flippedSet.add(idx);
+          document.getElementById("flippedCount").textContent = flippedSet.size;
+          spawnBurst(ev.clientX || window.innerWidth / 2, ev.clientY || window.innerHeight / 2, 10);
+          renderReasons();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function switchTab(name, btn) {
+      ["heart", "reasons", "letter"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+      });
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (name === "letter") {
+        startKissGame();
+        if (!scratchReady) initScratch();
+      } else {
+        stopKissGame();
+      }
+    }
+
+    function startKissGame() {
+      stopKissGame();
+      const box = document.getElementById("kissGameBox");
+      const icons = ["😘", "💖", "❤️", "🥰", "💜"];
+      kissTimer = setInterval(() => {
+        if (box.children.length >= 5) return;
+        const b = document.createElement("button");
+        b.className = "kiss-target";
+        b.textContent = icons[Math.floor(Math.random() * icons.length)];
+        let y = -10;
+        const x = 14 + Math.random() * 72;
+        const speed = 3.2 + Math.random() * 2.4;
+        b.style.left = x + "%";
+        b.style.top = y + "%";
+        b.onpointerdown = (ev) => {
+          playTone(784 + (kissScore % 5) * 110);
+          kissScore++;
+          document.getElementById("kissScore").textContent = kissScore;
+          spawnBurst(ev.clientX || window.innerWidth / 2, ev.clientY || window.innerHeight / 2, 10);
+          b.remove();
+          if (kissScore === 10) fireConfettiBurst();
+        };
+        box.appendChild(b);
+        const fall = setInterval(() => {
+          y += speed;
+          b.style.top = y + "%";
+          if (y > 108 || !b.isConnected) {
+            clearInterval(fall);
+            if (b.isConnected) b.remove();
+          }
+        }, 70);
+      }, 460);
+    }
+
+    function stopKissGame() {
+      if (kissTimer) { clearInterval(kissTimer); kissTimer = null; }
+    }
+
+    function initScratch() {
+      scratchReady = true;
+      const sc = document.getElementById("scratchCanvas");
+      const sctx = sc.getContext("2d");
+      const g = sctx.createLinearGradient(0, 0, sc.width, sc.height);
+      g.addColorStop(0, "#fbbf24");
+      g.addColorStop(0.5, "#f472b6");
+      g.addColorStop(1, "#f59e0b");
+      sctx.globalCompositeOperation = "source-over";
+      sctx.fillStyle = g;
+      sctx.fillRect(0, 0, sc.width, sc.height);
+      sctx.fillStyle = "#fff";
+      sctx.font = "bold 16px sans-serif";
+      sctx.textAlign = "center";
+      sctx.fillText("✨ RASPA AQUÍ CON TU DEDO ✨", sc.width / 2, sc.height / 2 - 4);
+      sctx.font = "12px sans-serif";
+      sctx.fillText("Tu mensaje secreto del pastel 🎂💖", sc.width / 2, sc.height / 2 + 18);
+
+      let drawing = false;
+      const scratch = (cx, cy) => {
+        const r = sc.getBoundingClientRect();
+        const x = ((cx - r.left) / r.width) * sc.width;
+        const y = ((cy - r.top) / r.height) * sc.height;
+        sctx.globalCompositeOperation = "destination-out";
+        sctx.beginPath();
+        sctx.arc(x, y, 24, 0, Math.PI * 2);
+        sctx.fill();
+      };
+      sc.onpointerdown = (e) => { drawing = true; scratch(e.clientX, e.clientY); };
+      sc.onpointermove = (e) => { if (drawing) scratch(e.clientX, e.clientY); };
+      window.addEventListener("pointerup", () => { drawing = false; });
+    }
+
+    function revealScratch() {
+      document.getElementById("scratchCanvas").classList.add("hidden");
+      document.getElementById("revealBtn").classList.add("hidden");
+      fireConfettiBurst();
+    }
+
+    renderReasons();
+  </script>
+</body>
+</html>
