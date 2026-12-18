@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jueves #11 · Cine Estelar de Nuestro Amor 🎬✨</title>
+  <style>
+    :root {
+      --bg1: #090512;
+      --bg2: #1c0b2b;
+      --bg3: #0b0414;
+      --gold: #fcd34d;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --glass: rgba(255, 255, 255, 0.08);
+      --border: rgba(252, 211, 77, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #2c0f3f 0%, var(--bg1) 52%, var(--bg3) 100%);
+      color: #fff;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding: 18px 14px 52px;
+    }
+    #cinemaCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      text-align: center;
+    }
+    .marquee {
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(252, 211, 77, 0.16), rgba(244, 63, 94, 0.18));
+      border: 2px dotted rgba(252, 211, 77, 0.7);
+      box-shadow: 0 0 24px rgba(252, 211, 77, 0.22);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: 27px;
+      line-height: 1.15;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fde68a, #fda4af, #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub { font-size: 13px; color: rgba(245, 224, 255, 0.86); line-height: 1.5; }
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(15px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+    }
+    /* Interactive Cinema Ticket Gate */
+    .cinema-ticket {
+      margin: 8px auto;
+      padding: 18px 16px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #b91c1c, #9d174d 60%, #581c87);
+      border: 2px dashed var(--gold);
+      box-shadow: 0 14px 32px rgba(190, 24, 93, 0.45);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .cinema-ticket:active { transform: scale(0.95); }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 18px;
+    }
+    .tab-btn {
+      border: none;
+      border-radius: 13px;
+      padding: 9px 4px;
+      background: transparent;
+      color: rgba(255,255,255,0.8);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #ec4899);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(245,158,11,0.35);
+    }
+    /* Poster Carousel */
+    .poster-stage {
+      padding: 18px 14px;
+      border-radius: 20px;
+      background: linear-gradient(155deg, rgba(15,23,42,0.85), rgba(88,28,135,0.65));
+      border: 1.5px solid rgba(252,211,77,0.45);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .poster-hero {
+      width: 100%;
+      height: 138px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .poster-pills {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .poster-dot {
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .poster-dot.active {
+      background: var(--gold);
+      color: #1f0a2e;
+      border-color: var(--gold);
+    }
+    /* Popcorn Game */
+    .game-area {
+      position: relative;
+      width: 100%;
+      height: 280px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #130720, #2b0d38);
+      border: 2px solid rgba(252,211,77,0.4);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .pop-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(252,211,77,0.7);
+      background: rgba(244,63,94,0.25);
+      font-size: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(252,211,77,0.45);
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      box-shadow: 0 10px 24px rgba(236,72,153,0.35);
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .letter-box {
+      padding: 15px;
+      border-radius: 18px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(244,114,182,0.4);
+      text-align: left;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #fff1f2;
+    }
+    .golden-pass {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(245,158,11,0.28), rgba(236,72,153,0.28));
+      border: 2px dashed var(--gold);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="cinemaCanvas"></canvas>
+
+  <div class="wrap">
+    <div class="marquee">★ FUNCIÓN PRIVADA VIP · JUEVES #11 · 10 DE DICIEMBRE ★</div>
+
+    <!-- ACTO 1: BOLETO DE TAQUILLA -->
+    <section id="gateSection" class="card" style="margin-top:16px;">
+      <h1>Cine Estelar de Nuestro Amor 🎬✨</h1>
+      <p class="sub" style="margin-top:8px;">
+        Bienvenida a la sala privada #11, mi Reyna hermosa. Toca tu boleto dorado para entrar a la función de hoy.
+      </p>
+      <div class="cinema-ticket" onclick="enterCinema()">
+        <div style="font-size:11px; font-weight:900; letter-spacing:0.12em; color:#fde68a;">ADMIT ONE · INVITADA DE HONOR</div>
+        <div style="font-size:38px; margin:8px 0;">🎟️🍿💖</div>
+        <div style="font-size:17px; font-weight:900;">FILA 1 · ASIENTO DE MI CORAZÓN</div>
+        <div style="font-size:12px; color:#ffe4e6; margin-top:4px;">Estelarizada por: Mi Reyna & Darío</div>
+        <div style="margin-top:10px; display:inline-block; padding:6px 14px; border-radius:99px; background:#fcd34d; color:#1f0a2e; font-size:12px; font-weight:900;">
+          TOCAR PARA ENTRAR A LA SALA →
+        </div>
+      </div>
+    </section>
+
+    <!-- SALA PRINCIPAL -->
+    <section id="mainSection" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <h1>Nuestra Cartelera Estelar 🎬💜</h1>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('posters', this)">🎞️ Cartelera</button>
+        <button class="tab-btn" onclick="openTab('popcorn', this)">🍿 Juego (0/11)</button>
+        <button class="tab-btn" onclick="openTab('credits', this)" id="creditsTabBtn">✨ Post-Créditos</button>
+      </div>
+
+      <!-- TAB 1: 5 MOVIE POSTERS -->
+      <div id="tab-posters" class="card">
+        <div class="poster-stage" id="posterStage"></div>
+        <div class="poster-pills" id="posterPills"></div>
+        <button class="btn" onclick="nextPoster()">🎞️ Ver siguiente película de nuestra historia →</button>
+      </div>
+
+      <!-- TAB 2: CATCH 11 POPCORNS & HEARTS -->
+      <div id="tab-popcorn" class="card hidden">
+        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:#fde68a;">
+          <span>🍿 Palomitas & Amor: <strong id="popCount">0</strong>/11</span>
+          <span>¡Atrápalas!</span>
+        </div>
+        <div class="game-area" id="popArea"></div>
+        <button class="btn" onclick="resetPopGame()" style="background:rgba(255,255,255,0.14); box-shadow:none;">🔄 Jugar otra vez</button>
+      </div>
+
+      <!-- TAB 3: POST-CREDITS SECRET SCENE + COUPON -->
+      <div id="tab-credits" class="card hidden">
+        <div style="font-size:12px; font-weight:900; color:#fcd34d; letter-spacing:0.08em; margin-bottom:8px;">
+          🎬 ESCENA POST-CRÉDITOS · SOLO PARA TI
+        </div>
+        <div class="letter-box">
+          Mi amor hermoso,<br><br>
+          Si nuestra historia fuera una película, sería mi favorita para ver mil veces seguidas sin adelantar ni un segundo. Ya vamos por nuestro <strong>Jueves #11</strong> y cada escena contigo —desde los días tranquilos hasta tus grandes logros— me enamora más que la anterior.<br><br>
+          Gracias por ser la protagonista absoluta de mi corazón. Te amo demasiado, te adoro y me encantas entera mua 😘💜<br><br>
+          <span style="color:#fde68a; font-weight:800;">— Director y fan #1 tuyo, Darío 🎬❤️</span>
+        </div>
+
+        <div class="golden-pass">
+          <div style="font-size:11px; font-weight:900; color:#fcd34d; letter-spacing:0.08em;">🎟️ CUPÓN OFICIAL DEL JUEVES #11</div>
+          <div style="font-size:16px; font-weight:900; margin-top:4px;">Noche de Cine VIP: Tú Eliges Peli, Palomitas y Abrazos Ilimitados 🎬🍿</div>
+          <div style="font-size:11px; color:rgba(255,255,255,0.86); margin-top:4px;">Código: <strong>JUEVES-11-CINE</strong> · Desbloqueado en tu Cartera de Cupones</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const MOVIES = [
+      {
+        num: 1,
+        badge: "ESTRENO · ENERO 2026",
+        emoji: "🥭💙",
+        title: "Enero en 35mm",
+        bg: "linear-gradient(135deg,#0284c7,#6366f1)",
+        rating: "★★★★★ 10/10",
+        synopsis: "Una historia donde un simple saludo y unos manguitos terminaron robándose todo mi corazón."
+      },
+      {
+        num: 2,
+        badge: "COMEDIA ROMÁNTICA · MAYO",
+        emoji: "🥺💨",
+        title: "El Botón Que Nunca Se Dejó Tocar",
+        bg: "linear-gradient(135deg,#9333ea,#ec4899)",
+        rating: "★★★★★ 10/10",
+        synopsis: "La primera página web hecha con nervios, cariño y un botón «No» que corría más rápido que la luz."
+      },
+      {
+        num: 3,
+        badge: "CLÁSICO ETERNO · 22 AGOSTO",
+        emoji: "💍❤️",
+        title: "El «Sí» Más Bonito del Mundo",
+        bg: "linear-gradient(135deg,#e11d48,#f59e0b)",
+        rating: "★★★★★ ∞/10",
+        synopsis: "La escena más feliz de mi año: cuando empezamos oficialmente nuestra aventura como novios."
+      },
+      {
+        num: 4,
+        badge: "ORGULLO INTERNACIONAL · NOVIEMBRE",
+        emoji: "🧠🌟",
+        title: "La Psicóloga Que Conquistó El Escenario",
+        bg: "linear-gradient(135deg,#0891b2,#7c3aed)",
+        rating: "★★★★★ 10/10",
+        synopsis: "Verte brillar en tu ponencia y exposiciones me llena de un orgullo infinito por tu mente brillante."
+      },
+      {
+        num: 5,
+        badge: "EN CARTELERA HOY · JUEVES #11",
+        emoji: "🎬💜",
+        title: "Diciembre Juntos: La Secuela Infinita",
+        bg: "linear-gradient(135deg,#db2777,#f59e0b)",
+        rating: "★★★★★ PARA SIEMPRE",
+        synopsis: "Once jueves sorprendiéndote y millones de escenas hermosas que todavía nos falta grabar juntitos."
+      }
+    ];
+
+    let posterIdx = 0;
+    let popScore = 0;
+    let popTimer = null;
+
+    function chime(freq) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "triangle";
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.42);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 0.44);
+      } catch {}
+    }
+
+    function enterCinema() {
+      chime(523.25);
+      setTimeout(() => chime(659.25), 110);
+      setTimeout(() => chime(783.99), 220);
+      document.getElementById("gateSection").classList.add("hidden");
+      document.getElementById("mainSection").classList.remove("hidden");
+      renderPoster();
+    }
+
+    function renderPoster() {
+      const m = MOVIES[posterIdx];
+      document.getElementById("posterStage").innerHTML = `
+        <div class="poster-hero" style="background:${m.bg};">
+          <div style="font-size:44px;">${m.emoji}</div>
+          <div style="font-size:11px; font-weight:900; letter-spacing:0.1em; color:#fef3c7;">${m.badge}</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+          <div style="font-size:18px; font-weight:900; color:#fff;">${m.title}</div>
+          <span style="font-size:11px; font-weight:900; color:#fcd34d;">${m.rating}</span>
+        </div>
+        <p style="font-size:13px; color:#f3e8ff; line-height:1.5;">${m.synopsis}</p>
+      `;
+      const pills = document.getElementById("posterPills");
+      pills.innerHTML = "";
+      MOVIES.forEach((item, idx) => {
+        const b = document.createElement("button");
+        b.className = "poster-dot" + (idx === posterIdx ? " active" : "");
+        b.textContent = `#${item.num}`;
+        b.onclick = () => {
+          posterIdx = idx;
+          chime(587 + idx * 90);
+          renderPoster();
+        };
+        pills.appendChild(b);
+      });
+    }
+
+    function nextPoster() {
+      posterIdx = (posterIdx + 1) % MOVIES.length;
+      chime(659 + posterIdx * 80);
+      renderPoster();
+    }
+
+    function openTab(name, btn) {
+      ["posters", "popcorn", "credits"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+      });
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (name === "popcorn") startPopGame(); else stopPopGame();
+    }
+
+    function startPopGame() {
+      stopPopGame();
+      const area = document.getElementById("popArea");
+      const icons = ["🍿", "❤️", "🎬", "😘", "⭐", "💜"];
+      popTimer = setInterval(() => {
+        if (area.children.length >= 6) return;
+        const b = document.createElement("button");
+        b.className = "pop-btn";
+        b.textContent = icons[Math.floor(Math.random() * icons.length)];
+        let y = -10;
+        const x = 14 + Math.random() * 72;
+        const speed = 3.2 + Math.random() * 2.5;
+        b.style.left = x + "%";
+        b.style.top = y + "%";
+        b.onpointerdown = () => {
+          chime(660 + (popScore % 6) * 105);
+          popScore++;
+          document.getElementById("popCount").textContent = popScore;
+          document.querySelectorAll(".tab-btn")[1].textContent = `🍿 Juego (${popScore}/11)`;
+          b.remove();
+          if (popScore === 11) {
+            chime(1046.5);
+            openTab("credits", document.getElementById("creditsTabBtn"));
+          }
+        };
+        area.appendChild(b);
+        const fall = setInterval(() => {
+          y += speed;
+          b.style.top = y + "%";
+          if (y > 108 || !b.isConnected) {
+            clearInterval(fall);
+            if (b.isConnected) b.remove();
+          }
+        }, 70);
+      }, 430);
+    }
+
+    function stopPopGame() {
+      if (popTimer) { clearInterval(popTimer); popTimer = null; }
+    }
+
+    function resetPopGame() {
+      popScore = 0;
+      document.getElementById("popCount").textContent = "0";
+      document.querySelectorAll(".tab-btn")[1].textContent = "🍿 Juego (0/11)";
+      document.getElementById("popArea").innerHTML = "";
+    }
+
+    // Starlight projector dust canvas
+    (function initCanvas() {
+      const c = document.getElementById("cinemaCanvas");
+      const ctx = c.getContext("2d");
+      const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
+      resize();
+      window.addEventListener("resize", resize);
+      const stars = Array.from({ length: 44 }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        r: 1 + Math.random() * 2.2,
+        a: Math.random(),
+        da: (Math.random() - 0.5) * 0.03
+      }));
+      function draw() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        for (const s of stars) {
+          s.a += s.da;
+          if (s.a <= 0.15 || s.a >= 1) s.da *= -1;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(252, 211, 77, ${s.a.toFixed(2)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+  </script>
+</body>
+</html>

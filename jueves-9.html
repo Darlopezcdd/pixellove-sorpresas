@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jueves #9 · Tocadiscos de Nuestro Amor 🎶</title>
+  <style>
+    :root {
+      --bg1: #12051c;
+      --bg2: #240933;
+      --bg3: #0d0416;
+      --pink: #f472b6;
+      --gold: #fcd34d;
+      --cyan: #38bdf8;
+      --glass: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 50%, var(--bg3) 100%);
+      color: #fff;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding: 20px 16px 48px;
+    }
+    #waveCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-flex;
+      margin: 0 auto;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(244, 114, 182, 0.2);
+      border: 1px solid rgba(244, 114, 182, 0.5);
+      color: #fbcfe8;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: 26px;
+      line-height: 1.18;
+      font-weight: 900;
+      background: linear-gradient(90deg, #f9a8d4, #fde68a, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub { font-size: 13px; color: rgba(233, 213, 255, 0.86); line-height: 1.48; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 18px;
+    }
+    .tab-btn {
+      border: none;
+      border-radius: 13px;
+      padding: 9px 4px;
+      background: transparent;
+      color: rgba(255,255,255,0.78);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #ec4899, #9333ea);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(236,72,153,0.4);
+    }
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+    }
+    /* Spinning Vinyl Turntable */
+    .turntable {
+      position: relative;
+      width: 196px;
+      height: 196px;
+      margin: 6px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vinyl {
+      width: 182px;
+      height: 182px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle at center, #111 0px, #111 3px, #1e1e2a 4px, #111 6px);
+      border: 3px solid rgba(244, 114, 182, 0.55);
+      box-shadow: 0 0 32px rgba(236, 72, 153, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vinyl.spinning { animation: spin 4.2s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .vinyl-label {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ec4899, #f59e0b);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.35);
+    }
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 10px;
+      text-align: left;
+    }
+    .track-btn {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: rgba(0,0,0,0.28);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .track-btn.active {
+      background: linear-gradient(90deg, rgba(236,72,153,0.32), rgba(147,51,234,0.32));
+      border-color: var(--pink);
+    }
+    .lyric-box {
+      margin-top: 12px;
+      padding: 13px;
+      border-radius: 16px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(252,211,77,0.35);
+      font-size: 13px;
+      line-height: 1.5;
+      color: #fef3c7;
+      text-align: left;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #ec4899, #9333ea);
+      box-shadow: 0 10px 24px rgba(236,72,153,0.35);
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn:active { transform: scale(0.97); }
+    /* Memory Match 4x3 */
+    .mem-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .mem-card {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 1.5px solid rgba(244,114,182,0.45);
+      background: linear-gradient(135deg, rgba(236,72,153,0.22), rgba(88,28,135,0.45));
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .mem-card.open {
+      background: rgba(255,255,255,0.18);
+      border-color: var(--gold);
+      transform: scale(1.04);
+    }
+    .mem-card.matched {
+      background: rgba(16,185,129,0.28);
+      border-color: #34d399;
+    }
+    /* Roulette */
+    .wheel-box {
+      padding: 20px 14px;
+      border-radius: 20px;
+      background: radial-gradient(circle, rgba(236,72,153,0.25), rgba(0,0,0,0.45));
+      border: 2px solid rgba(252,211,77,0.45);
+      margin-bottom: 12px;
+    }
+    .wheel-result {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold);
+      min-height: 36px;
+      margin-top: 6px;
+    }
+    .ticket {
+      margin-top: 12px;
+      padding: 15px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(245,158,11,0.25), rgba(236,72,153,0.25));
+      border: 2px dashed var(--gold);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="waveCanvas"></canvas>
+
+  <div class="wrap">
+    <div class="pill">🎶 Jueves #9 · 26 de Noviembre de 2026</div>
+    <h1>El Tocadiscos de Nuestro Amor 💿✨</h1>
+    <p class="sub">Nueve jueves convirtiendo nuestra historia en canciones, juegos y recuerdos que nunca se borran, mi Reyna hermosa.</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('vinyl', this)">💿 Vinilo</button>
+      <button class="tab-btn" onclick="showTab('memory', this)">🧠 Memoria</button>
+      <button class="tab-btn" onclick="showTab('wheel', this)">🎡 Ruleta + Carta</button>
+    </div>
+
+    <!-- TAB 1: INTERACTIVE VINYL TURNTABLE -->
+    <div id="tab-vinyl" class="card">
+      <div class="turntable">
+        <div id="vinylDisc" class="vinyl spinning">
+          <div id="vinylLabel" class="vinyl-label">💜</div>
+        </div>
+      </div>
+      <div style="font-size:12px; font-weight:800; color:#f9a8d4;" id="nowPlaying">▶ Sonando: Pista #1 · Enero de Manguitos</div>
+      <button class="btn" id="playToggleBtn" onclick="togglePlay()" style="margin-top:10px; padding:10px;">
+        🎵 Tocar melodía de cajita musical
+      </button>
+
+      <div class="track-list" id="trackList"></div>
+      <div class="lyric-box" id="lyricBox"></div>
+    </div>
+
+    <!-- TAB 2: 12-CARD MEMORY MATCH GAME -->
+    <div id="tab-memory" class="card hidden">
+      <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:#fde68a;">
+        <span>✨ Pares: <strong id="pairsLbl">0</strong>/6</span>
+        <span>Intentos: <strong id="movesLbl">0</strong></span>
+      </div>
+      <div class="mem-grid" id="memGrid"></div>
+      <div id="memWin" class="lyric-box hidden" style="margin-top:12px; text-align:center;">
+        🏆 <strong>¡Disco de Oro Desbloqueado!</strong> Tienes la memoria más brillante y el corazón más bonito del mundo 💜
+      </div>
+      <button class="btn" onclick="initMemory()" style="background:rgba(255,255,255,0.14); box-shadow:none;">🔄 Revolver cartas</button>
+    </div>
+
+    <!-- TAB 3: LOVE ROULETTE + SECRET LETTER + COUPON -->
+    <div id="tab-wheel" class="card hidden">
+      <div class="wheel-box">
+        <div style="font-size:11px; font-weight:800; color:#fbcfe8; text-transform:uppercase;">🎡 Ruleta Bonus del Jueves #9</div>
+        <div class="wheel-result" id="wheelResult">✨ Toca para girar ✨</div>
+        <button class="btn" onclick="spinWheel()">🎲 Girar Ruleta de Mimos</button>
+      </div>
+
+      <div class="lyric-box">
+        <div style="font-size:11px; font-weight:900; color:#f9a8d4; text-transform:uppercase; margin-bottom:4px;">💌 Carta del Jueves #9 · 26 Nov</div>
+        Mi amor precioso, aunque este jueves nos agarre entre mil cosas de la vida, no podía dejar pasar nuestro <strong>Jueves #9</strong> sin recordarte cuánto te amo. Cada canción bonita que escucho me suena a tu risa, cada logro tuyo me infla el pecho de orgullo y cada día a tu lado me confirma que quiero bailar contigo toda la vida. Te amo infinito mua 😘💜
+      </div>
+
+      <div class="ticket">
+        <div style="font-size:11px; font-weight:900; color:#fcd34d; letter-spacing:0.08em;">🎟️ CUPÓN DEL JUEVES #9</div>
+        <div style="font-size:16px; font-weight:900; margin-top:4px;">Noche de Música, Snacks y Baile Lento Contigo 🎶💜</div>
+        <div style="font-size:11px; color:rgba(255,255,255,0.85); margin-top:4px;">Código: <strong>JUEVES-9-VINILO</strong> · Ya listo en tu Cartera de Cupones</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TRACKS = [
+      { id: 1, emoji: "🥭", title: "Pista #1 · Enero de Manguitos", color: "linear-gradient(135deg,#f59e0b,#ec4899)", notes: [523.25,659.25,783.99,1046.5], lyric: "«Todo comenzó en enero con una sonrisa tuya, unos manguitos y esas ganas bonitas de no dejar de hablarte nunca.»" },
+      { id: 2, emoji: "🥺", title: "Pista #2 · El Botón Escapista", color: "linear-gradient(135deg,#a855f7,#ec4899)", notes: [587.33,739.99,880,1174.66], lyric: "«Cuando programé mi primera página para ti en mayo, supe que iba a dedicar mil líneas de código solo a verte reír.»" },
+      { id: 3, emoji: "💍", title: "Pista #3 · El Sí del 22 de Agosto", color: "linear-gradient(135deg,#f43f5e,#fb7185)", notes: [659.25,783.99,987.77,1318.51], lyric: "«El día que te volviste oficialmente mi novia fue el acorde más perfecto que ha sonado en mi vida entera.»" },
+      { id: 4, emoji: "🧠", title: "Pista #4 · Mi Psicóloga Brillante", color: "linear-gradient(135deg,#06b6d4,#8b5cf6)", notes: [523.25,587.33,783.99,880], lyric: "«Admiro tu inteligencia, tu disciplina y esa vocación tan bonita que tienes para entender y cuidar corazones.»" },
+      { id: 5, emoji: "✨", title: "Pista #5 · Noveno Jueves Contigo", color: "linear-gradient(135deg,#eab308,#f472b6)", notes: [659.25,880,1046.5,1318.51], lyric: "«Nueve jueves cumpliendo nuestro pacto y un disco infinito de aventuras que todavía nos falta grabar juntos mua 😘»" }
+    ];
+
+    const WHEEL_PRIZES = [
+      "🍨 Helado doble donde tú digas",
+      "😘 100 besitos sin escapatoria",
+      "💆‍♀️ Masaje VIP de espalda y hombros",
+      "☕ Cafecito + postre sin celulares",
+      "🎬 Noche de peli elegida por ti",
+      "🤗 Abrazo recargador de 5 minutos"
+    ];
+
+    let activeTrack = TRACKS[0];
+    let isSpinning = true;
+
+    function playMelody(notes) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        notes.forEach((f, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = "sine";
+          o.frequency.value = f;
+          const t = ctx.currentTime + i * 0.16;
+          g.gain.setValueAtTime(0.08, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + 0.46);
+        });
+      } catch {}
+    }
+
+    function renderTracks() {
+      const list = document.getElementById("trackList");
+      list.innerHTML = "";
+      TRACKS.forEach(tr => {
+        const b = document.createElement("button");
+        b.className = "track-btn" + (tr.id === activeTrack.id ? " active" : "");
+        b.innerHTML = `<span>${tr.emoji} ${tr.title}</span><span>${tr.id === activeTrack.id ? "🔊" : "▶"}</span>`;
+        b.onclick = () => {
+          activeTrack = tr;
+          isSpinning = true;
+          document.getElementById("vinylDisc").classList.add("spinning");
+          document.getElementById("vinylLabel").textContent = tr.emoji;
+          document.getElementById("vinylLabel").style.background = tr.color;
+          document.getElementById("nowPlaying").textContent = `▶ Sonando: ${tr.title}`;
+          document.getElementById("lyricBox").textContent = tr.lyric;
+          playMelody(tr.notes);
+          renderTracks();
+        };
+        list.appendChild(b);
+      });
+      document.getElementById("lyricBox").textContent = activeTrack.lyric;
+    }
+
+    function togglePlay() {
+      playMelody(activeTrack.notes);
+      isSpinning = true;
+      document.getElementById("vinylDisc").classList.add("spinning");
+    }
+
+    function showTab(name, btn) {
+      ["vinyl", "memory", "wheel"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+      });
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    // Memory Match 6 pairs
+    let memCards = [], openIdxs = [], matchedIdxs = new Set(), moves = 0, lockBoard = false;
+    function initMemory() {
+      const icons = ["🥭", "💍", "🧠", "🌻", "🌠", "☕"];
+      memCards = [...icons, ...icons].sort(() => Math.random() - 0.5);
+      openIdxs = [];
+      matchedIdxs = new Set();
+      moves = 0;
+      lockBoard = false;
+      document.getElementById("pairsLbl").textContent = "0";
+      document.getElementById("movesLbl").textContent = "0";
+      document.getElementById("memWin").classList.add("hidden");
+      drawMemory();
+    }
+
+    function drawMemory() {
+      const grid = document.getElementById("memGrid");
+      grid.innerHTML = "";
+      memCards.forEach((icon, idx) => {
+        const isMatched = matchedIdxs.has(idx);
+        const isOpen = isMatched || openIdxs.includes(idx);
+        const b = document.createElement("button");
+        b.className = "mem-card" + (isMatched ? " matched" : isOpen ? " open" : "");
+        b.textContent = isOpen ? icon : "💜";
+        b.onclick = () => tapCard(idx);
+        grid.appendChild(b);
+      });
+    }
+
+    function tapCard(idx) {
+      if (lockBoard || matchedIdxs.has(idx) || openIdxs.includes(idx)) return;
+      openIdxs.push(idx);
+      drawMemory();
+      if (openIdxs.length === 2) {
+        moves++;
+        document.getElementById("movesLbl").textContent = moves;
+        const [a, b] = openIdxs;
+        if (memCards[a] === memCards[b]) {
+          matchedIdxs.add(a); matchedIdxs.add(b);
+          openIdxs = [];
+          playMelody([659.25, 880]);
+          document.getElementById("pairsLbl").textContent = matchedIdxs.size / 2;
+          if (matchedIdxs.size === memCards.length) {
+            document.getElementById("memWin").classList.remove("hidden");
+            playMelody([523.25, 659.25, 783.99, 1046.5]);
+          }
+          drawMemory();
+        } else {
+          lockBoard = true;
+          setTimeout(() => {
+            openIdxs = [];
+            lockBoard = false;
+            drawMemory();
+          }, 650);
+        }
+      }
+    }
+
+    function spinWheel() {
+      const res = document.getElementById("wheelResult");
+      let ticks = 0;
+      const iv = setInterval(() => {
+        res.textContent = WHEEL_PRIZES[ticks % WHEEL_PRIZES.length];
+        ticks++;
+        if (ticks > 14) {
+          clearInterval(iv);
+          const finalPrize = WHEEL_PRIZES[Math.floor(Math.random() * WHEEL_PRIZES.length)];
+          res.textContent = finalPrize;
+          playMelody([587.33, 880, 1174.66]);
+        }
+      }, 85);
+    }
+
+    // Floating music particles canvas
+    (function initWave() {
+      const c = document.getElementById("waveCanvas");
+      const ctx = c.getContext("2d");
+      const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
+      resize();
+      window.addEventListener("resize", resize);
+      const dots = Array.from({ length: 36 }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        r: 1.5 + Math.random() * 2.5,
+        vy: 0.35 + Math.random() * 0.7,
+        a: 0.25 + Math.random() * 0.45
+      }));
+      function loop() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        for (const d of dots) {
+          d.y -= d.vy;
+          if (d.y < -8) { d.y = c.height + 8; d.x = Math.random() * c.width; }
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(244, 114, 182, ${d.a.toFixed(2)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+
+    renderTracks();
+    initMemory();
+  </script>
+</body>
+</html>
