@@ -1,151 +1,397 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Jueves #12 · Galaxia 120Hz & Estreno Pixel 8 Pro ✨</title>
-  <style>
-    :root { --bg1:#04030d; --bg2:#15082e; --pink:#f472b6; --gold:#fde68a; --cyan:#38bdf8; }
-    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #280e4d 0%, var(--bg1) 58%, #020108 100%);
-      color:#fff; min-height:100dvh; overflow-x:hidden; padding:18px 14px 52px;
-    }
-    #nebulaCanvas { position:fixed; inset:0; z-index:0; touch-action:none; }
-    .wrap { position:relative; z-index:2; max-width:440px; margin:0 auto; display:flex; flex-direction:column; gap:14px; text-align:center; pointer-events:none; }
-    .wrap > * { pointer-events:auto; }
-    .pill { display:inline-flex; margin:0 auto; padding:6px 14px; border-radius:999px; background:rgba(56,189,248,0.18); border:1px solid rgba(56,189,248,0.5); color:#bae6fd; font-size:11px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; }
-    h1 { font-size:27px; line-height:1.15; font-weight:900; background:linear-gradient(90deg,#bae6fd,#f9a8d4,#fde68a); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-    .sub { font-size:13px; color:rgba(240,225,255,0.88); line-height:1.5; }
-    .card { background:rgba(15,8,34,0.68); backdrop-filter:blur(16px); border:1px solid rgba(244,114,182,0.3); border-radius:24px; padding:16px; box-shadow:0 18px 40px rgba(0,0,0,0.45); }
-    .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); padding:6px; border-radius:18px; }
-    .tab-btn { border:none; border-radius:12px; padding:9px 4px; background:transparent; color:rgba(255,255,255,0.8); font-size:12px; font-weight:800; cursor:pointer; }
-    .tab-btn.active { background:linear-gradient(135deg,#0284c7,#ec4899); color:#fff; box-shadow:0 6px 16px rgba(236,72,153,0.4); }
-    .game-box { position:relative; width:100%; height:270px; border-radius:20px; background:radial-gradient(circle,#1e0b3a,#070312); border:1.5px solid rgba(56,189,248,0.45); overflow:hidden; margin-top:8px; }
-    .star-btn { position:absolute; transform:translate(-50%,-50%); width:48px; height:48px; border-radius:50%; border:1.5px solid #fde68a; background:rgba(244,114,182,0.28); font-size:24px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 0 18px rgba(244,114,182,0.7); }
-    .btn { width:100%; border:none; border-radius:16px; padding:13px; font-size:14px; font-weight:800; color:#fff; background:linear-gradient(135deg,#ec4899,#6366f1); cursor:pointer; margin-top:10px; }
-    .btn:active { transform:scale(0.97); }
-    .ticket { margin-top:12px; padding:15px; border-radius:20px; background:linear-gradient(135deg,rgba(56,189,248,0.22),rgba(236,72,153,0.25)); border:2px dashed var(--gold); }
-    .hidden { display:none !important; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>Jueves #12 · Observatorio 120Hz de Francis</title>
+<style>
+  :root {
+    --bg: #07040a;
+    --surface: rgba(24, 14, 24, 0.72);
+    --accent: #ff5c8a;
+    --gold: #f6c967;
+    --mint: #5ad19d;
+    --text: #faf2f5;
+    --muted: #b89ea8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden; touch-action: none;
+  }
+  canvas#sky {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  .hud-top {
+    position: fixed; top: max(14px, env(safe-area-inset-top)); left: 16px; right: 16px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    z-index: 10; pointer-events: none;
+  }
+  .pill {
+    pointer-events: auto;
+    background: var(--surface); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px; color: var(--text);
+  }
+  .pill strong { color: var(--gold); }
+  .theme-dots { display: flex; gap: 6px; pointer-events: auto; }
+  .dot-btn {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28);
+    cursor: pointer; transition: transform .2s cubic-bezier(.34,1.56,.64,1);
+  }
+  .dot-btn:active { transform: scale(0.86); }
+  .dot-btn.active { border-color: #fff; transform: scale(1.12); }
+
+  .hud-bottom {
+    position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); left: 16px; right: 16px;
+    z-index: 10; display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+  }
+  .card {
+    pointer-events: auto;
+    background: var(--surface); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 26px; padding: 18px 20px;
+    transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .3s ease;
+  }
+  .kicker { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  h1 { margin: 4px 0 6px; font-size: 20px; line-height: 1.25; }
+  p.desc { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .progress-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .bar-bg { flex: 1; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width .45s cubic-bezier(.22,1,.36,1); }
+  .actions { display: flex; gap: 8px; margin-top: 12px; }
+  .btn {
+    flex: 1; border: none; border-radius: 16px; padding: 12px 14px; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: transform .18s ease;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), #c83768); color: #fff; }
+  .btn-tonal { background: rgba(255,255,255,0.1); color: var(--text); }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(4,2,8,0.82); backdrop-filter: blur(14px);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 30;
+  }
+  .modal-backdrop.open { display: flex; animation: fadeIn .3s ease; }
+  .letter-sheet {
+    width: 100%; max-width: 420px; max-height: 82vh; overflow-y: auto;
+    background: linear-gradient(180deg, #1b0f1b, #120914);
+    border: 1px solid rgba(255,107,138,0.35); border-radius: 30px; padding: 26px 22px;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.65);
+  }
+  .letter-sheet h2 { margin: 8px 0 12px; font-size: 22px; color: var(--gold); }
+  .letter-sheet p { font-size: 15px; line-height: 1.65; color: #f2e4ea; margin: 0 0 12px; }
+  .sig { font-style: italic; color: var(--accent); font-weight: 600; margin-top: 8px; }
+  @keyframes fadeIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+</style>
 </head>
 <body>
-  <canvas id="nebulaCanvas"></canvas>
-  <div class="wrap">
-    <div class="pill">📱 Jueves #12 · 17 Dic · Edición Pixel 8 Pro 120Hz</div>
-    <h1>Galaxia de Amor a 120Hz ✨💜</h1>
-    <p class="sub">¡Felicidades por tu Pixel 8 Pro, mi Reyna! Desliza tu dedo por el fondo para pintar polvo de estrellas y celebra nuestro Jueves #12.</p>
+<canvas id="sky"></canvas>
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="goTab('paint',this)">🌌 Estrellas</button>
-      <button class="tab-btn" onclick="goTab('catch',this)">⚡ 12 Estrellas</button>
-      <button class="tab-btn" onclick="goTab('vault',this)" id="vTab">💌 Carta #12</button>
+<div class="hud-top">
+  <div class="pill">🌌 Jueves #12 · <strong id="counter">0 / 7</strong></div>
+  <div class="theme-dots">
+    <button class="dot-btn active" data-theme="ruby" style="background:linear-gradient(135deg,#ff5c8a,#982b4b)" aria-label="Rubí"></button>
+    <button class="dot-btn" data-theme="gold" style="background:linear-gradient(135deg,#f6c967,#b87d14)" aria-label="Oro"></button>
+    <button class="dot-btn" data-theme="aurora" style="background:linear-gradient(135deg,#5ad19d,#38bdf8)" aria-label="Aurora"></button>
+    <button class="pill" id="soundBtn" style="padding:6px 10px">🔊</button>
+  </div>
+</div>
+
+<div class="hud-bottom">
+  <div class="card" id="storyCard">
+    <div class="kicker" id="cardKicker">ESTRENO PIXEL 8 PRO · 120HZ OLED</div>
+    <h1 id="cardTitle">Enciende nuestra Constelación</h1>
+    <p class="desc" id="cardDesc">Desliza tu dedo sobre el cielo negro OLED para pintar estelas de luz y toca cada una de las 7 estrellas doradas para encender nuestra historia.</p>
+    <div class="progress-row">
+      <div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div>
+      <span style="font-size:12px;color:var(--gold);font-weight:700" id="fpsBadge">120Hz</span>
     </div>
-
-    <div id="tab-paint" class="card">
-      <div style="font-size:13px; font-weight:800; color:#fde68a; margin-bottom:6px;">✨ Lienzo Cósmico Interactivo</div>
-      <p class="sub">Desliza tu dedo en cualquier parte de la pantalla o toca el botón para lanzar una lluvia de estrellas 120Hz en tu pantalla OLED.</p>
-      <div style="margin-top:10px; padding:12px; border-radius:16px; background:rgba(0,0,0,0.35); font-size:13px; color:#fbcfe8; font-weight:700;" id="quoteTxt">
-        «Doce jueves seguidos demostrándote que amarte es mi aventura favorita en el universo 💜»
-      </div>
-      <button class="btn" onclick="burstSupernova()">🌠 ¡Disparar Supernova de Amor!</button>
-    </div>
-
-    <div id="tab-catch" class="card hidden">
-      <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:#fde68a;">
-        <span>⭐ Atrapadas: <strong id="cLbl">0</strong>/12</span>
-        <span>¡Prueba esa pantalla 120Hz!</span>
-      </div>
-      <div class="game-box" id="gBox"></div>
-    </div>
-
-    <div id="tab-vault" class="card hidden" style="text-align:left;">
-      <div style="font-size:11px; font-weight:900; color:#bae6fd; text-transform:uppercase;">💌 Jueves #12 · 17 de Diciembre</div>
-      <h2 style="font-size:18px; margin:6px 0;">¡Me alegra demasiado verte cumplir tus metas! 📱💜</h2>
-      <p style="font-size:13.5px; line-height:1.55; color:#f3e8ff;">
-        Mi amor hermoso, ¡qué felicidad verte estrenar tu Pixel 8 Pro! Ahora vamos a tomar mil fotos increíbles juntos y PixelLove va a correr como seda en tu pantalla. Gracias por estos <strong>12 jueves mágicos</strong> y por llenarme la vida de tanta luz. Te amo demasiado mua 😘✨
-      </p>
-      <div class="ticket" style="text-align:center;">
-        <div style="font-size:11px; font-weight:900; color:#fde68a;">🎟️ CUPÓN DEL JUEVES #12</div>
-        <div style="font-size:16px; font-weight:900; margin-top:4px;">Sesión de Fotos Pro (Estrenando tu Pixel 8 Pro) + Cafecito 📸☕</div>
-        <div style="font-size:11px; color:#e0f2fe; margin-top:4px;">Código: <strong>JUEVES-12-PIXEL8PRO</strong></div>
-      </div>
+    <div class="actions">
+      <button class="btn btn-tonal" id="burstBtn">✨ Lluvia de estrellas</button>
+      <button class="btn btn-primary" id="letterBtn" style="display:none">💌 Abrir Carta Supernova</button>
     </div>
   </div>
-  <script>
-    const QUOTES = [
-      "«Doce jueves seguidos demostrándote que amarte es mi aventura favorita en el universo 💜»",
-      "«Ahora con tu Pixel 8 Pro vamos a guardar las fotos más hermosas de nuestra vida 📸✨»",
-      "«Te amo demasiado, te adoro y me encantas más cada semana mua 😘»",
-      "«Eres mi estrella más brillante en toda esta galaxia de 120Hz 🌠❤️»"
-    ];
-    let qIdx = 0, caught = 0, gTimer = null;
-    const c = document.getElementById("nebulaCanvas"), ctx = c.getContext("2d");
-    const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
-    resize(); window.addEventListener("resize", resize);
-    const trails = [];
-    const bgStars = Array.from({length:70}, () => ({x:Math.random()*c.width, y:Math.random()*c.height, r:Math.random()*2+0.6, a:Math.random(), da:(Math.random()-0.5)*0.025}));
+</div>
 
-    function spawnTrail(x, y, n=6) {
-      const cols = ["#f472b6","#38bdf8","#fde68a","#c084fc"];
-      for (let i=0;i<n;i++) {
-        const a = Math.random()*Math.PI*2, sp = 1+Math.random()*3.5;
-        trails.push({x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, r:2+Math.random()*3.5, life:1, col:cols[i%cols.length]});
+<div class="modal-backdrop" id="letterModal">
+  <div class="letter-sheet">
+    <div class="kicker">CONSTELACIÓN COMPLETA · JUEVES #12</div>
+    <h2>Para ti, estrenando tu Pixel 8 Pro ✨</h2>
+    <p>Mi Reyna hermosa, quise que este Jueves #12 fuera digno de tu nuevo celular: un cielo negro profundo OLED que responde a cada toque tuyo con luz, música y suavidad a 120Hz.</p>
+    <p>Cada estrella que encendiste es un capítulo real que llevo tatuado en el corazón: desde aquel 27 de enero en que me pareciste la persona más linda y agradable del mundo, hasta nuestro 22 de agosto, nuestros jueves sagrados y este diciembre juntos.</p>
+    <p>Que en esta pantalla nueva siempre te lleguen motivos para sonreír, mensajes míos recordándote cuánto te admiro y sorpresas que te hagan sentir elegida todos los días.</p>
+    <p class="sig">Con todo mi amor, tu ingeniero — Darío 💜</p>
+    <button class="btn btn-primary" id="closeLetterBtn" style="width:100%;margin-top:14px">Seguir jugando con las estrellas 🌌</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('sky');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+
+  const THEMES = {
+    ruby:   { bg1: '#050208', bg2: '#1a0814', accent: '#ff5c8a', glow: 'rgba(255,92,138,0.55)', line: '#ff85a7' },
+    gold:   { bg1: '#070503', bg2: '#1d1407', accent: '#f6c967', glow: 'rgba(246,201,103,0.55)', line: '#ffe099' },
+    aurora: { bg1: '#03080b', bg2: '#072226', accent: '#5ad19d', glow: 'rgba(90,209,157,0.55)', line: '#7ee6ff' }
+  };
+  let theme = THEMES.ruby;
+
+  const CHAPTERS = [
+    { nx: 0.22, ny: 0.24, freq: 523.25, date: '27 DE ENERO', title: 'La primera chispa', desc: '«Si te soy sincero me pareciste: simpática, linda y muy agradable». Ahí empezó mi universo.' },
+    { nx: 0.45, ny: 0.18, freq: 587.33, date: 'LOS MANGUITOS', title: 'Nuestros detalles simples', desc: 'Aprendí que contigo hasta un antojo sencillo se vuelve mi plan favorito del mundo.' },
+    { nx: 0.76, ny: 0.23, freq: 659.25, date: '22 DE AGOSTO', title: 'Oficialmente novios', desc: 'El día más feliz de mi año. Elegirte fue y sigue siendo la mejor decisión de mi vida.' },
+    { nx: 0.68, ny: 0.42, freq: 698.46, date: 'FLORES AMARILLAS', title: 'Promesa de primavera', desc: 'Para que jamás dudes de que mereces flores, detalles y un amor bonito de verdad.' },
+    { nx: 0.36, ny: 0.46, freq: 783.99, date: 'NUESTROS JUEVES ♥', title: '12 jueves creando para ti', desc: 'Cada semana pensando en cómo sacarte una sonrisa nueva con código y cariño.' },
+    { nx: 0.20, ny: 0.38, freq: 880.00, date: 'FUTURA PSICÓLOGA', title: 'Mi orgullo infinito', desc: 'Admiro tu mente brillante, tu esfuerzo y la dulzura con la que miras el mundo.' },
+    { nx: 0.52, ny: 0.32, freq: 1046.5, date: '17 DIC · PIXEL 8 PRO', title: 'El centro de mi galaxia', desc: '¡Constelación completa! Toca «Abrir Carta Supernova» para leer tu mensaje de este jueves.' }
+  ];
+
+  let lit = new Set();
+  let bgStars = [];
+  let sparks = [];
+  let meteors = [];
+  let audioCtx = null;
+  let soundOn = true;
+
+  function playTone(freq, dur = 0.45) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.11, audioCtx.currentTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur + 0.02);
+    } catch (_) {}
+  }
+
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    bgStars = Array.from({ length: 140 }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: 0.6 + Math.random() * 1.9,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.5 + Math.random() * 1.8
+    }));
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function spawnSparks(x, y, count = 18, color = theme.accent) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 1.2 + Math.random() * 4.5;
+      sparks.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: 1, decay: 0.015 + Math.random() * 0.02,
+        r: 1.5 + Math.random() * 3, color
+      });
+    }
+  }
+
+  function spawnHeartSupernova(cx, cy) {
+    for (let i = 0; i < 90; i++) {
+      const t = (i / 90) * Math.PI * 2;
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+      sparks.push({
+        x: cx, y: cy, vx: hx * 0.22, vy: hy * 0.22,
+        life: 1.25, decay: 0.01, r: 2.6, color: i % 2 ? theme.accent : '#f6c967'
+      });
+    }
+  }
+
+  function spawnMeteor() {
+    meteors.push({
+      x: Math.random() * W * 0.9, y: Math.random() * H * 0.35,
+      vx: 7 + Math.random() * 5, vy: 3 + Math.random() * 3,
+      life: 1
+    });
+  }
+
+  function updateUI(ch) {
+    document.getElementById('counter').textContent = `${lit.size} / ${CHAPTERS.length}`;
+    document.getElementById('progressBar').style.width = `${(lit.size / CHAPTERS.length) * 100}%`;
+    if (ch) {
+      document.getElementById('cardKicker').textContent = `✦ ${ch.date}`;
+      document.getElementById('cardTitle').textContent = ch.title;
+      document.getElementById('cardDesc').textContent = ch.desc;
+    }
+    if (lit.size === CHAPTERS.length) {
+      document.getElementById('letterBtn').style.display = 'block';
+    }
+  }
+
+  function handleTap(x, y) {
+    spawnSparks(x, y, 12, theme.accent);
+    let hitIndex = -1;
+    CHAPTERS.forEach((ch, idx) => {
+      const sx = ch.nx * W, sy = ch.ny * H;
+      if (Math.hypot(x - sx, y - sy) < 42) hitIndex = idx;
+    });
+    if (hitIndex >= 0) {
+      const ch = CHAPTERS[hitIndex];
+      const wasNew = !lit.has(hitIndex);
+      lit.add(hitIndex);
+      playTone(ch.freq, 0.65);
+      spawnSparks(ch.nx * W, ch.ny * H, 32, '#f6c967');
+      if (navigator.vibrate) navigator.vibrate(wasNew ? 22 : 10);
+      updateUI(ch);
+      if (wasNew && lit.size === CHAPTERS.length) {
+        setTimeout(() => {
+          spawnHeartSupernova(W * 0.5, H * 0.33);
+          playTone(1046.5, 0.9);
+          setTimeout(() => playTone(1318.5, 0.9), 150);
+          setTimeout(() => playTone(1567.98, 1.1), 300);
+        }, 200);
       }
     }
-    window.addEventListener("pointermove", e => spawnTrail(e.clientX, e.clientY, 2));
-    window.addEventListener("pointerdown", e => spawnTrail(e.clientX, e.clientY, 10));
+  }
 
-    function burstSupernova() {
-      qIdx = (qIdx + 1) % QUOTES.length;
-      document.getElementById("quoteTxt").textContent = QUOTES[qIdx];
-      spawnTrail(c.width/2, c.height*0.42, 42);
+  let dragging = false;
+  canvas.addEventListener('pointerdown', e => {
+    dragging = true;
+    handleTap(e.clientX, e.clientY);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    spawnSparks(e.clientX, e.clientY, 3, Math.random() > 0.4 ? theme.accent : '#f6c967');
+  });
+  window.addEventListener('pointerup', () => dragging = false);
+
+  document.querySelectorAll('.dot-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.dot-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      theme = THEMES[btn.dataset.theme];
+      document.documentElement.style.setProperty('--accent', theme.accent);
+      spawnSparks(W / 2, H * 0.32, 26, theme.accent);
+    });
+  });
+
+  document.getElementById('soundBtn').addEventListener('click', e => {
+    soundOn = !soundOn;
+    e.target.textContent = soundOn ? '🔊' : '🔇';
+  });
+
+  document.getElementById('burstBtn').addEventListener('click', () => {
+    for (let i = 0; i < 6; i++) setTimeout(spawnMeteor, i * 160);
+    spawnHeartSupernova(W * 0.5, H * 0.32);
+    playTone(784, 0.5);
+  });
+
+  document.getElementById('letterBtn').addEventListener('click', () => {
+    document.getElementById('letterModal').classList.add('open');
+  });
+  document.getElementById('closeLetterBtn').addEventListener('click', () => {
+    document.getElementById('letterModal').classList.remove('open');
+  });
+
+  // Live refresh-rate meter for Pixel 8 Pro 120Hz delight
+  let frames = 0, lastFpsT = performance.now();
+  function loop(now) {
+    frames++;
+    if (now - lastFpsT >= 1000) {
+      const fps = Math.round(frames * 1000 / (now - lastFpsT));
+      document.getElementById('fpsBadge').textContent = `${Math.min(120, Math.max(60, fps))} FPS`;
+      frames = 0; lastFpsT = now;
     }
 
-    function loop() {
-      ctx.clearRect(0,0,c.width,c.height);
-      for (const s of bgStars) {
-        s.a += s.da; if (s.a<0.15||s.a>1) s.da*=-1;
-        ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-        ctx.fillStyle = `rgba(224,242,254,${s.a.toFixed(2)})`; ctx.fill();
-      }
-      for (let i=trails.length-1;i>=0;i--) {
-        const p = trails[i]; p.x+=p.vx; p.y+=p.vy; p.life-=0.022;
-        if (p.life<=0) { trails.splice(i,1); continue; }
-        ctx.globalAlpha = p.life; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-        ctx.fillStyle = p.col; ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      requestAnimationFrame(loop);
-    }
-    loop();
+    const t = now * 0.001;
+    const grad = ctx.createRadialGradient(W * 0.5, H * 0.3, 10, W * 0.5, H * 0.4, Math.max(W, H) * 0.85);
+    grad.addColorStop(0, theme.bg2);
+    grad.addColorStop(1, theme.bg1);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
 
-    function goTab(name, btn) {
-      ["paint","catch","vault"].forEach(t => document.getElementById("tab-"+t).classList.toggle("hidden", t!==name));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-      if (name==="catch") startGame(); else if (gTimer) { clearInterval(gTimer); gTimer=null; }
+    // Twinkling background stars
+    for (const s of bgStars) {
+      const a = 0.25 + 0.7 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+      ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
     }
-    function startGame() {
-      if (gTimer) clearInterval(gTimer);
-      const box = document.getElementById("gBox");
-      const icons = ["🌠","💖","✨","📱","⭐","💜"];
-      gTimer = setInterval(() => {
-        if (box.children.length >= 6) return;
-        const b = document.createElement("button"); b.className = "star-btn";
-        b.textContent = icons[Math.floor(Math.random()*icons.length)];
-        let y = -10; const x = 14 + Math.random()*72, sp = 3.2 + Math.random()*2.5;
-        b.style.left = x+"%"; b.style.top = y+"%";
-        b.onpointerdown = (ev) => {
-          caught++; document.getElementById("cLbl").textContent = caught;
-          spawnTrail(ev.clientX, ev.clientY, 14); b.remove();
-          if (caught === 12) goTab("vault", document.getElementById("vTab"));
-        };
-        box.appendChild(b);
-        const f = setInterval(() => { y+=sp; b.style.top=y+"%"; if (y>108||!b.isConnected){clearInterval(f); if(b.isConnected)b.remove();} }, 65);
-      }, 400);
+
+    // Constellation lines between lit stars
+    const litArr = Array.from(lit).sort((a,b) => a - b);
+    if (litArr.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = theme.line;
+      ctx.lineWidth = 2;
+      ctx.shadowColor = theme.accent;
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      litArr.forEach((idx, i) => {
+        const sx = CHAPTERS[idx].nx * W, sy = CHAPTERS[idx].ny * H;
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      });
+      if (litArr.length === CHAPTERS.length) ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
     }
-  </script>
+
+    // Chapter stars
+    CHAPTERS.forEach((ch, idx) => {
+      const sx = ch.nx * W, sy = ch.ny * H;
+      const isLit = lit.has(idx);
+      const pulse = 1 + 0.16 * Math.sin(t * 3.2 + idx);
+      const radius = (isLit ? 11 : 8) * pulse;
+
+      // Outer halo
+      const halo = ctx.createRadialGradient(sx, sy, 2, sx, sy, radius * 3.4);
+      halo.addColorStop(0, isLit ? 'rgba(246,201,103,0.85)' : theme.glow);
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(sx, sy, radius * 3.4, 0, Math.PI * 2); ctx.fill();
+
+      // Core star
+      ctx.fillStyle = isLit ? '#fff8df' : '#ffffff';
+      ctx.beginPath(); ctx.arc(sx, sy, isLit ? 6.5 : 4.5, 0, Math.PI * 2); ctx.fill();
+
+      // Label
+      ctx.fillStyle = isLit ? '#f6c967' : 'rgba(255,255,255,0.68)';
+      ctx.font = '600 11px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(isLit ? `✦ ${idx + 1}` : `${idx + 1}`, sx, sy + 24);
+    });
+
+    // Meteors
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      const m = meteors[i];
+      m.x += m.vx; m.y += m.vy; m.life -= 0.02;
+      if (m.life <= 0) { meteors.splice(i, 1); continue; }
+      ctx.strokeStyle = `rgba(255,240,210,${m.life})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 6, m.y - m.vy * 6); ctx.stroke();
+    }
+
+    // Sparks
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.x += p.vx; p.y += p.vy; p.vx *= 0.975; p.vy *= 0.975; p.life -= p.decay;
+      if (p.life <= 0) { sparks.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    if (Math.random() < 0.008) spawnMeteor();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>

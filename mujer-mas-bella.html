@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>Día Internacional de la Mujer Más Bella del Mundo · Francis</title>
+<style>
+  :root {
+    --bg: #12080c;
+    --surface: #1e1015;
+    --surface2: #2a161d;
+    --ruby: #ff5c8a;
+    --gold: #f5c96b;
+    --pine: #5ad19d;
+    --text: #fbf3f5;
+    --muted: #c9b2ba;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh; overflow-x: hidden;
+    padding: max(18px, env(safe-area-inset-top)) 18px max(34px, env(safe-area-inset-bottom));
+  }
+  canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  .wrap { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; position: relative; z-index: 2; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+    background: rgba(245,201,107,0.16); color: var(--gold);
+    border-radius: 999px; padding: 6px 14px; font-size: 11px; font-weight: 700; letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+  .hero {
+    background: radial-gradient(circle at top right, rgba(255,92,138,0.28), transparent 60%),
+                linear-gradient(160deg, #25121a, #170b10);
+    border: 1px solid rgba(245,201,107,0.28); border-radius: 30px; padding: 26px 22px; text-align: center;
+  }
+  .crown { font-size: 52px; display: inline-block; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  h1 { margin: 10px 0 8px; font-size: 27px; line-height: 1.18; letter-spacing: -0.02em; }
+  .hero h1 span { color: var(--gold); }
+  .sub { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+
+  .card {
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 26px; padding: 20px;
+  }
+  .card-title { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ruby); margin-bottom: 10px; }
+
+  /* Beauty Scanner */
+  .scanner-box {
+    background: var(--surface2); border-radius: 20px; padding: 18px; text-align: center;
+  }
+  .meter-val { font-size: 38px; font-weight: 800; color: var(--gold); margin: 6px 0; font-variant-numeric: tabular-nums; }
+  .meter-bar { height: 10px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; margin: 12px 0; }
+  .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--ruby), var(--gold)); border-radius: 99px; transition: width .12s linear; }
+  .meter-note { font-size: 13px; color: var(--muted); min-height: 20px; }
+
+  /* Mirror of Compliments */
+  .mirror {
+    background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.12), transparent 55%),
+                linear-gradient(155deg, #2f1823, #1a0d13);
+    border: 1.5px solid rgba(245,201,107,0.38); border-radius: 26px; padding: 24px 20px;
+    text-align: center; min-height: 175px; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; gap: 10px; cursor: pointer;
+    transition: transform .22s cubic-bezier(.34,1.56,.64,1);
+  }
+  .mirror:active { transform: scale(0.97); }
+  .mirror-num { font-size: 11px; color: var(--gold); font-weight: 700; letter-spacing: .09em; }
+  .mirror-quote { font-size: 18px; line-height: 1.45; font-weight: 600; color: #fff; }
+  .mirror-hint { font-size: 12px; color: var(--muted); }
+
+  /* Official Certificate */
+  .cert {
+    background: linear-gradient(170deg, #251912, #170d11);
+    border: 1.5px solid rgba(245,201,107,0.52); border-radius: 26px; padding: 24px 20px; text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .cert::after {
+    content: ""; position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 42%, rgba(245,201,107,0.12) 50%, transparent 58%);
+    animation: sheen 5s infinite linear; pointer-events: none;
+  }
+  @keyframes sheen { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+  .cert h2 { margin: 8px 0 6px; font-size: 21px; color: var(--gold); }
+  .cert-name { font-size: 26px; font-weight: 800; margin: 10px 0; color: #fff; letter-spacing: .02em; }
+  .seal-btn {
+    margin-top: 14px; border: none; border-radius: 999px; padding: 13px 22px; width: 100%;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    background: linear-gradient(135deg, var(--ruby), #b82d57); color: #fff;
+    transition: transform .18s ease;
+  }
+  .seal-btn:active { transform: scale(0.96); }
+  .seal-btn.stamped { background: linear-gradient(135deg, #1e6a4c, #2f996e); }
+
+  .btn-gold {
+    width: 100%; border: none; border-radius: 18px; padding: 14px; font-size: 14px; font-weight: 700;
+    background: linear-gradient(135deg, var(--gold), #d99b26); color: #241502; cursor: pointer;
+  }
+  .btn-gold:active { transform: scale(0.97); }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge" style="margin:0 auto 10px">👑 Decreto Oficial · 17 de Diciembre</div>
+    <div class="crown">👑✨</div>
+    <h1>Día de la <span>Mujer Más Bella</span> del Mundo</h1>
+    <p class="sub">Porque el 17 de diciembre se celebra a la mujer más hermosa de todo el planeta, y no existía ningún debate posible: esa corona lleva tu nombre, Francis.</p>
+  </div>
+
+  <!-- 1. Beauty Overload Scanner -->
+  <div class="card">
+    <div class="card-title">✨ Escáner Oficial de Belleza</div>
+    <div class="scanner-box">
+      <div class="meter-val" id="meterVal">0%</div>
+      <div class="meter-bar"><div class="meter-fill" id="meterFill"></div></div>
+      <div class="meter-note" id="meterNote">Toca el botón para calibrar el nivel de belleza de Francis</div>
+      <div style="height:12px"></div>
+      <button class="btn-gold" id="scanBtn">Medir belleza oficial ✨</button>
+    </div>
+  </div>
+
+  <!-- 2. Interactive Mirror of 18 Compliments -->
+  <div class="card">
+    <div class="card-title">🪞 Espejo de Verdades (Toca para cambiar)</div>
+    <div class="mirror" id="mirrorBox">
+      <div class="mirror-num" id="mirrorNum">RAZÓN 1 DE 18</div>
+      <div class="mirror-quote" id="mirrorQuote">«Tus ojos tienen una luz tan bonita que hacen que cualquier día pesado valga la pena.»</div>
+      <div class="mirror-hint">Toca el espejo para descubrir la siguiente verdad ✨</div>
+    </div>
+  </div>
+
+  <!-- 3. Official Wax-Seal Proclamation Certificate -->
+  <div class="cert">
+    <div class="badge" style="margin:0 auto">📜 Certificado Irrevocable</div>
+    <h2>La Mujer Más Bella del Mundo</h2>
+    <p class="sub">Se certifica ante el universo entero, sin fecha de expiración ni competencia posible, que:</p>
+    <div class="cert-name">Francis · Mi Reyna 👑</div>
+    <p class="sub">Ostenta el título absoluto por su belleza externa, su inteligencia como futura psicóloga, su ternura incomparable y la forma en que ilumina la vida de Darío cada día.</p>
+    <button class="seal-btn" id="sealBtn">💌 Sellar y aceptar mi corona</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  let W, H, pieces = [];
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+
+  function burst(n = 85) {
+    const colors = ['#ff5c8a', '#f5c96b', '#5ad19d', '#ffffff', '#ffd1dc'];
+    for (let i = 0; i < n; i++) {
+      pieces.push({
+        x: W * (0.2 + Math.random() * 0.6), y: H * 0.35,
+        vx: (Math.random() - 0.5) * 11, vy: -5 - Math.random() * 9,
+        g: 0.24, r: 4 + Math.random() * 5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.25,
+        c: colors[i % colors.length], life: 1
+      });
+    }
+  }
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = pieces.length - 1; i >= 0; i--) {
+      const p = pieces[i];
+      p.x += p.vx; p.y += p.vy; p.vy += p.g; p.rot += p.vr; p.life -= 0.008;
+      if (p.life <= 0 || p.y > H + 20) { pieces.splice(i, 1); continue; }
+      ctx.save(); ctx.globalAlpha = p.life; ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r); ctx.restore();
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  let audioCtx;
+  function chime(f = 660) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.36);
+    } catch (_) {}
+  }
+
+  // 1. Scanner
+  let scanning = false;
+  document.getElementById('scanBtn').addEventListener('click', () => {
+    if (scanning) return;
+    scanning = true;
+    const valEl = document.getElementById('meterVal');
+    const fillEl = document.getElementById('meterFill');
+    const noteEl = document.getElementById('meterNote');
+    let v = 0;
+    noteEl.textContent = 'Analizando sonrisa, ojos, carisma y corazón...';
+    const iv = setInterval(() => {
+      v += Math.floor(4 + Math.random() * 9);
+      if (v < 100) {
+        valEl.textContent = v + '%';
+        fillEl.style.width = v + '%';
+      } else if (v < 145) {
+        valEl.textContent = (v * 7) + '%';
+        fillEl.style.width = '100%';
+        noteEl.textContent = '⚠️ ALERTA: ¡Superó el límite máximo del medidor!';
+      } else {
+        clearInterval(iv);
+        valEl.textContent = '∞% 👑';
+        noteEl.textContent = 'RESULTADO OFICIAL: Fuera de escala mundial. La más hermosa del universo.';
+        burst(110); chime(880); setTimeout(() => chime(1174.6), 140);
+        if (navigator.vibrate) navigator.vibrate([25, 40, 35]);
+        scanning = false;
+      }
+    }, 55);
+  });
+
+  // 2. Mirror of 18 Compliments
+  const REASONS = [
+    'Tus ojos tienen una luz tan bonita que hacen que cualquier día pesado valga la pena.',
+    'Tu sonrisa es literalmente mi lugar seguro y mi foto mental favorita.',
+    'Eres preciosa incluso cuando dices que estás despeinada o cansada.',
+    'Tienes esa belleza rara que combina ternura, carácter y una mente brillante.',
+    'Tu voz me calma el alma en menos de tres segundos.',
+    'Amo cómo te iluminas cuando hablas de psicología y de tus sueños.',
+    'No existe nadie en este planeta con tu combinación de dulzura y ocurrencias.',
+    'Hasta en silencio contigo siento que estoy en el mejor lugar del mundo.',
+    'Tu forma de querer y cuidar hace que el mundo sea mil veces más bonito.',
+    'Me encanta cómo te ríes cuando algo te da mucha gracia.',
+    'Eres la mujer más guapa que he visto, y además la más increíble por dentro.',
+    'Cada vez que te miro vuelvo a pensar: qué suerte tan loca tuve de encontrarte.',
+    'Tienes el corazón más noble y bonito que he conocido en mi vida.',
+    'Contigo cualquier plan simple se siente como una película bonita.',
+    'Admiro lo fuerte, valiente y dedicada que eres cada semana.',
+    'Tus abrazos recargan mi batería del 0% al 1000% al instante.',
+    'Eres mi orgullo, mi paz, mi alegría y mi persona favorita.',
+    'Hoy, el 17 de diciembre y todos los días del calendario: eres mi mujer más bella del mundo. Te amo infinito, Darío 💜'
+  ];
+  let idx = 0;
+  document.getElementById('mirrorBox').addEventListener('click', () => {
+    idx = (idx + 1) % REASONS.length;
+    document.getElementById('mirrorNum').textContent = `RAZÓN ${idx + 1} DE ${REASONS.length}`;
+    document.getElementById('mirrorQuote').textContent = `«${REASONS[idx]}»`;
+    chime(523 + (idx % 7) * 65);
+    if (navigator.vibrate) navigator.vibrate(12);
+    if (idx === REASONS.length - 1) burst(70);
+  });
+
+  // 3. Certificate Seal
+  document.getElementById('sealBtn').addEventListener('click', e => {
+    e.target.classList.add('stamped');
+    e.target.textContent = '✓ Corona aceptada oficialmente · Te amo Francis 👑💜';
+    burst(130);
+    chime(659.25); setTimeout(() => chime(880), 130); setTimeout(() => chime(1046.5), 260);
+    if (navigator.vibrate) navigator.vibrate([20, 30, 40]);
+  });
+})();
+</script>
+</body>
+</html>

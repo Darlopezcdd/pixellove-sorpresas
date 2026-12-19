@@ -1,92 +1,238 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Jueves #13 · Nuestra Primera Nochebuena 🎄🎁</title>
-  <style>
-    :root { --gold:#fcd34d; --red:#e11d48; --pine:#064e3b; }
-    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #3b0a18 0%, #071b16 55%, #040d0b 100%);
-      color:#fff; min-height:100dvh; overflow-x:hidden; padding:20px 14px 52px;
-    }
-    #snow { position:fixed; inset:0; pointer-events:none; z-index:0; }
-    .wrap { position:relative; z-index:2; max-width:440px; margin:0 auto; display:flex; flex-direction:column; gap:15px; text-align:center; }
-    .pill { display:inline-flex; margin:0 auto; padding:6px 14px; border-radius:999px; background:rgba(252,211,77,0.18); border:1px solid rgba(252,211,77,0.5); color:var(--gold); font-size:11px; font-weight:900; letter-spacing:0.06em; text-transform:uppercase; }
-    h1 { font-size:28px; line-height:1.15; font-weight:900; background:linear-gradient(90deg,#fde68a,#fda4af,#86efac); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-    .sub { font-size:13px; color:rgba(240,253,244,0.88); line-height:1.5; }
-    .card { background:rgba(255,255,255,0.08); backdrop-filter:blur(14px); border:1px solid rgba(252,211,77,0.3); border-radius:24px; padding:18px; box-shadow:0 18px 40px rgba(0,0,0,0.4); }
-    .gifts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0; }
-    .gift-box { border:2px solid rgba(252,211,77,0.45); border-radius:20px; padding:16px 8px; background:linear-gradient(145deg,rgba(225,29,72,0.35),rgba(6,78,59,0.45)); cursor:pointer; transition:transform 0.2s, border-color 0.2s; }
-    .gift-box:active { transform:scale(0.92); }
-    .gift-box.opened { background:rgba(252,211,77,0.2); border-color:#86efac; }
-    .reveal { padding:14px; border-radius:18px; background:rgba(0,0,0,0.35); border:1px solid rgba(252,211,77,0.35); text-align:left; font-size:13.5px; line-height:1.55; color:#fef3c7; }
-    .ticket { margin-top:12px; padding:16px; border-radius:20px; background:linear-gradient(135deg,rgba(225,29,72,0.32),rgba(245,158,11,0.28)); border:2px dashed var(--gold); }
-    .btn { width:100%; border:none; border-radius:16px; padding:13px; font-size:14px; font-weight:800; color:#fff; background:linear-gradient(135deg,#e11d48,#d97706); cursor:pointer; margin-top:10px; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>Jueves #13 · Nuestra Primera Nochebuena</title>
+<style>
+  :root {
+    --bg: #0a1410;
+    --surface: rgba(18, 34, 27, 0.82);
+    --pine: #2e8b64;
+    --ruby: #e84664;
+    --gold: #f5c96b;
+    --text: #f7f4ef;
+    --muted: #b6c5bc;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: radial-gradient(circle at top, #152b22, #07100c 72%);
+    color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh; overflow-x: hidden;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(34px, env(safe-area-inset-bottom));
+  }
+  canvas#snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  .wrap { max-width: 460px; margin: 0 auto; position: relative; z-index: 2; display: flex; flex-direction: column; gap: 16px; }
+
+  .top-row { display: flex; justify-content: space-between; align-items: center; }
+  .pill {
+    background: var(--surface); border: 1px solid rgba(245,201,107,0.28);
+    border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; color: var(--gold);
+  }
+  .btn-icon {
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text); border-radius: 999px; padding: 7px 12px; font-size: 13px; cursor: pointer;
+  }
+
+  .hero {
+    background: var(--surface); backdrop-filter: blur(18px);
+    border: 1px solid rgba(245,201,107,0.22); border-radius: 28px; padding: 20px; text-align: center;
+  }
+  h1 { margin: 6px 0 6px; font-size: 24px; line-height: 1.2; }
+  .sub { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+  /* Interactive Tree Canvas */
+  .tree-card {
+    background: linear-gradient(180deg, rgba(16,35,28,0.88), rgba(10,20,16,0.92));
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 28px; padding: 16px; text-align: center;
+  }
+  svg#treeSvg { width: 100%; max-width: 310px; height: auto; display: block; margin: 0 auto; cursor: pointer; }
+  .ornament { cursor: pointer; transition: transform .25s cubic-bezier(.34,1.56,.64,1); transform-box: fill-box; transform-origin: center; }
+  .ornament:active { transform: scale(1.3); }
+
+  /* 6 Gifts Grid */
+  .gifts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .gift {
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 22px; padding: 16px 14px; text-align: center; cursor: pointer;
+    transition: transform .2s ease, border-color .25s ease, background .25s ease;
+  }
+  .gift:active { transform: scale(0.96); }
+  .gift.opened { border-color: rgba(245,201,107,0.6); background: rgba(36, 56, 44, 0.85); }
+  .gift-ico { font-size: 28px; }
+  .gift-t { font-size: 14px; font-weight: 700; margin-top: 6px; }
+  .gift-d { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+  .letter-card {
+    background: linear-gradient(160deg, #22141a, #140d10);
+    border: 1px solid rgba(232,70,100,0.4); border-radius: 28px; padding: 22px 20px;
+  }
+  .letter-card h2 { margin: 4px 0 10px; font-size: 20px; color: var(--gold); }
+  .letter-card p { font-size: 14.5px; line-height: 1.65; color: #f6eaee; margin: 0 0 10px; }
+</style>
 </head>
 <body>
-  <canvas id="snow"></canvas>
-  <div class="wrap">
-    <div class="pill">🎄 Jueves #13 · 24 de Diciembre · Nochebuena</div>
-    <h1>Nuestra Primera Nochebuena Juntos 🎁❤️</h1>
-    <p class="sub">Mi Reyna hermosa, toca los 3 regalitos debajo del árbol para abrir tus sorpresas de Nochebuena.</p>
-
-    <div class="card">
-      <div style="font-size:12px; font-weight:800; color:#fde68a;">Regalos abiertos: <span id="oCnt">0</span>/3</div>
-      <div class="gifts">
-        <button class="gift-box" id="g0" onclick="openGift(0)">
-          <div style="font-size:34px;" id="gi0">🎁</div>
-          <div style="font-size:11px; font-weight:800; margin-top:6px; color:#fde68a;">Regalo #1</div>
-        </button>
-        <button class="gift-box" id="g1" onclick="openGift(1)">
-          <div style="font-size:34px;" id="gi1">🎁</div>
-          <div style="font-size:11px; font-weight:800; margin-top:6px; color:#fde68a;">Regalo #2</div>
-        </button>
-        <button class="gift-box" id="g2" onclick="openGift(2)">
-          <div style="font-size:34px;" id="gi2">🎁</div>
-          <div style="font-size:11px; font-weight:800; margin-top:6px; color:#fde68a;">Regalo #3</div>
-        </button>
-      </div>
-      <div class="reveal" id="giftText">
-        ✨ Toca cualquier caja de regalo para descubrir qué guarda adentro...
-      </div>
-    </div>
-
-    <div class="card" style="text-align:left;">
-      <div style="font-size:11px; font-weight:900; color:#86efac; text-transform:uppercase;">💌 Carta de Nochebuena · 24 Dic</div>
-      <h2 style="font-size:18px; margin:6px 0;">Mi mejor regalo de Navidad eres tú ❤️</h2>
-      <p style="font-size:13.5px; line-height:1.55; color:#f0fdf4;">
-        Amor de mi vida, celebrar nuestra primera Nochebuena y nuestro <strong>Jueves #13</strong> juntos me llena el corazón de gratitud. Gracias por cada risa, cada abrazo y por hacer de este 2026 el año más feliz de mi historia. ¡Feliz Navidad, mi Reyna preciosa mua 😘🎄!
-      </p>
-      <div class="ticket" style="text-align:center;">
-        <div style="font-size:11px; font-weight:900; color:#fde68a;">🎟️ CUPÓN NAVIDEÑO DEL JUEVES #13</div>
-        <div style="font-size:16px; font-weight:900; margin-top:4px;">Cena & Paseo de Luces Navideñas + Abrazo de Medianoche 🎄❤️</div>
-        <div style="font-size:11px; color:#ffe4e6; margin-top:4px;">Código: <strong>JUEVES-13-NOCHEBUENA</strong></div>
-      </div>
-    </div>
+<canvas id="snow"></canvas>
+<div class="wrap">
+  <div class="top-row">
+    <div class="pill">🎄 Jueves #13 · 24 Dic</div>
+    <button class="btn-icon" id="musicBtn">🎵 Villancico</button>
   </div>
-  <script>
-    const GIFTS = [
-      { icon:"💖", text:"<strong>Regalo #1 — Mi Amor Entero:</strong> Prometo seguir cuidándote, escuchándote y haciéndote sentir la mujer más amada cada día del próximo año." },
-      { icon:"☕", text:"<strong>Regalo #2 — Noche de Chocolate Caliente:</strong> Vale por una tarde calientita viendo luces navideñas tomados de la mano sin soltarnos." },
-      { icon:"👑", text:"<strong>Regalo #3 — Mi Deseo de Navidad:</strong> Que todos tus sueños como futura psicóloga y cada meta de tu corazón se cumplan conmigo aplaudiéndote siempre." }
-    ];
-    const opened = new Set();
-    function chime(f){ try{ const A=window.AudioContext||window.webkitAudioContext; const x=new A(),o=x.createOscillator(),g=x.createGain(); o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(0.08,x.currentTime); g.gain.exponentialRampToValueAtTime(0.0001,x.currentTime+0.45); o.connect(g); g.connect(x.destination); o.start(); o.stop(x.currentTime+0.46);}catch{} }
-    function openGift(i) {
-      opened.add(i); chime(659 + i*180);
-      document.getElementById("g"+i).classList.add("opened");
-      document.getElementById("gi"+i).textContent = GIFTS[i].icon;
-      document.getElementById("oCnt").textContent = opened.size;
-      document.getElementById("giftText").innerHTML = GIFTS[i].text;
+
+  <div class="hero">
+    <h1>Nuestra Primera Nochebuena</h1>
+    <p class="sub">Toca las esferas de nuestro árbol para encenderlo con música, y abre los 6 regalos navideños que guardé para ti.</p>
+  </div>
+
+  <!-- Interactive Christmas Tree -->
+  <div class="tree-card">
+    <div style="font-size:12px;color:var(--gold);font-weight:700;margin-bottom:6px" id="treeStatus">✨ Toca las 9 esferas para encender la estrella (0/9)</div>
+    <svg id="treeSvg" viewBox="0 0 300 320">
+      <defs>
+        <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <!-- Trunk -->
+      <rect x="132" y="266" width="36" height="40" rx="8" fill="#5c3a21"/>
+      <!-- Tree Layers -->
+      <polygon points="150,48 72,146 228,146" fill="#1b593e"/>
+      <polygon points="150,96 52,206 248,206" fill="#174f36"/>
+      <polygon points="150,148 34,270 266,270" fill="#12422d"/>
+      <!-- Garland lines -->
+      <path d="M98,132 Q150,152 202,132" fill="none" stroke="rgba(245,201,107,0.35)" stroke-width="2" stroke-dasharray="4 4"/>
+      <path d="M74,192 Q150,218 226,192" fill="none" stroke="rgba(245,201,107,0.35)" stroke-width="2" stroke-dasharray="4 4"/>
+      <path d="M56,248 Q150,276 244,248" fill="none" stroke="rgba(245,201,107,0.35)" stroke-width="2" stroke-dasharray="4 4"/>
+      <!-- Top Star -->
+      <text id="topStar" x="150" y="48" text-anchor="middle" font-size="36" opacity="0.35" filter="url(#glow)">⭐</text>
+      <!-- 9 Interactive Ornaments -->
+      <g id="ornaments"></g>
+    </svg>
+  </div>
+
+  <!-- 6 Unwrappable Christmas Gifts -->
+  <div style="font-size:13px;font-weight:700;color:var(--gold);letter-spacing:.06em;text-transform:uppercase">🎁 Abre tus 6 regalos de Nochebuena</div>
+  <div class="gifts-grid" id="giftsGrid"></div>
+
+  <!-- Midnight Letter -->
+  <div class="letter-card">
+    <div style="font-size:11px;font-weight:700;color:var(--ruby);letter-spacing:.08em">CARTA DE MEDIANOCHE · 24 DE DICIEMBRE</div>
+    <h2>Mi mejor regalo este año fuiste tú</h2>
+    <p>Mi Reyna hermosa, si alguien me preguntara qué le pedí a esta Navidad, la respuesta sería muy fácil: nada más que seguir caminando de tu mano, riéndonos juntos y cuidando este amor tan bonito que construimos desde enero.</p>
+    <p>Gracias por llenar mi 2026 de luz, de paz y de momentos que no cambiaría por nada. ¡Feliz Nochebuena, mi amor!</p>
+    <p style="font-style:italic;color:var(--ruby);font-weight:600;margin:0">Siempre tuyo, Darío 🎄💜</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Snow canvas
+  const canvas = document.getElementById('snow'), ctx = canvas.getContext('2d');
+  let W, H, flakes = [];
+  function resize() {
+    W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight;
+    flakes = Array.from({ length: 75 }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: 1.2 + Math.random() * 2.8, vy: 0.4 + Math.random() * 1.1, vx: (Math.random() - 0.5) * 0.4
+    }));
+  }
+  window.addEventListener('resize', resize); resize();
+  function snowLoop() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    for (const f of flakes) {
+      f.y += f.vy; f.x += f.vx;
+      if (f.y > H) { f.y = -4; f.x = Math.random() * W; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
     }
-    const c=document.getElementById("snow"),ctx=c.getContext("2d");
-    const rs=()=>{c.width=window.innerWidth;c.height=window.innerHeight;}; rs(); window.addEventListener("resize",rs);
-    const fl=Array.from({length:50},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:1.5+Math.random()*2.5,vy:0.6+Math.random()*1.2,vx:(Math.random()-0.5)*0.5}));
-    (function loop(){ ctx.clearRect(0,0,c.width,c.height); for(const f of fl){ f.y+=f.vy; f.x+=f.vx; if(f.y>c.height+5){f.y=-5;f.x=Math.random()*c.width;} ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fillStyle="rgba(255,255,255,0.6)"; ctx.fill(); } requestAnimationFrame(loop); })();
-  </script>
+    requestAnimationFrame(snowLoop);
+  }
+  requestAnimationFrame(snowLoop);
+
+  // Audio synth
+  let audioCtx;
+  function note(freq, dur = 0.45) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur + 0.02);
+    } catch (_) {}
+  }
+
+  document.getElementById('musicBtn').addEventListener('click', () => {
+    // Jingle Bells motif
+    const seq = [
+      [659.25, 0], [659.25, 220], [659.25, 440],
+      [659.25, 760], [659.25, 980], [659.25, 1200],
+      [659.25, 1520], [783.99, 1740], [523.25, 1960], [587.33, 2180], [659.25, 2400]
+    ];
+    seq.forEach(([f, ms]) => setTimeout(() => note(f, 0.35), ms));
+  });
+
+  // 9 Interactive Ornaments
+  const ORNS = [
+    { x: 150, y: 105, c: '#ff5c8a', f: 523.25 },
+    { x: 120, y: 136, c: '#f5c96b', f: 587.33 },
+    { x: 180, y: 136, c: '#5ad19d', f: 659.25 },
+    { x: 150, y: 170, c: '#f5c96b', f: 698.46 },
+    { x: 102, y: 192, c: '#ff5c8a', f: 783.99 },
+    { x: 198, y: 192, c: '#7ee6ff', f: 880.00 },
+    { x: 86,  y: 244, c: '#f5c96b', f: 987.77 },
+    { x: 150, y: 238, c: '#ff5c8a', f: 1046.5 },
+    { x: 214, y: 244, c: '#5ad19d', f: 1174.66 }
+  ];
+  const litOrns = new Set();
+  const group = document.getElementById('ornaments');
+  ORNS.forEach((o, i) => {
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', o.x); circle.setAttribute('cy', o.y); circle.setAttribute('r', '13');
+    circle.setAttribute('fill', '#284539'); circle.setAttribute('stroke', 'rgba(255,255,255,0.28)');
+    circle.setAttribute('stroke-width', '2'); circle.classList.add('ornament');
+    circle.addEventListener('click', () => {
+      litOrns.add(i);
+      circle.setAttribute('fill', o.c);
+      circle.setAttribute('filter', 'url(#glow)');
+      note(o.f, 0.5);
+      if (navigator.vibrate) navigator.vibrate(15);
+      document.getElementById('treeStatus').textContent =
+        litOrns.size === ORNS.length
+          ? '🌟 ¡Árbol encendido! ¡Feliz Nochebuena, mi amor!'
+          : `✨ Esferas encendidas (${litOrns.size}/${ORNS.length})`;
+      if (litOrns.size === ORNS.length) {
+        document.getElementById('topStar').setAttribute('opacity', '1');
+        setTimeout(() => note(1046.5, 0.7), 100);
+        setTimeout(() => note(1318.5, 0.8), 260);
+      }
+    });
+    group.appendChild(circle);
+  });
+
+  // 6 Gifts
+  const GIFTS = [
+    { ico: '☕', title: 'Chocolate caliente', msg: 'Cita navideña con chocolate caliente, postre y caminar viendo lucecitas.' },
+    { ico: '🤗', title: 'Abrazos infinitos', msg: 'Un abrazo largo de esos que reinician el alma cuando hace frío.' },
+    { ico: '🎬', title: 'Maratón navideño', msg: 'Películas con cobijita, palomitas y tus manos entrelazadas con las mías.' },
+    { ico: '📸', title: 'Foto de Navidad', msg: 'Nuestra nueva foto navideña favorita para estrenar el Widget de tu Pixel 8 Pro.' },
+    { ico: '💌', title: 'Promesa 2027', msg: 'Seguir sorprendiéndote cada jueves con el mismo amor del primer día.' },
+    { ico: '👑', title: 'Mi Reyna siempre', msg: 'Recordarte cada día lo orgulloso que estoy de la mujer increíble que eres.' }
+  ];
+  const grid = document.getElementById('giftsGrid');
+  GIFTS.forEach((g, idx) => {
+    const el = document.createElement('div');
+    el.className = 'gift';
+    el.innerHTML = `<div class="gift-ico">🎁</div><div class="gift-t">Regalo #${idx + 1}</div><div class="gift-d">Toca para abrir</div>`;
+    el.addEventListener('click', () => {
+      if (el.classList.contains('opened')) return;
+      el.classList.add('opened');
+      el.innerHTML = `<div class="gift-ico">${g.ico}</div><div class="gift-t">${g.title}</div><div class="gift-d">${g.msg}</div>`;
+      note(587 + idx * 75, 0.45);
+      if (navigator.vibrate) navigator.vibrate(18);
+    });
+    grid.appendChild(el);
+  });
+})();
+</script>
 </body>
 </html>
