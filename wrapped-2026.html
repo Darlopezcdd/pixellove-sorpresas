@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>Especial 22 Dic · 6 Meses WAO (Velas, Polaroid & Wrapped)</title>
+<style>
+  :root {
+    --bg: #11070d;
+    --surface: rgba(30, 14, 24, 0.86);
+    --surface2: rgba(45, 21, 35, 0.9);
+    --ruby: #ff5c8a;
+    --gold: #f6c967;
+    --pine: #5ad19d;
+    --text: #fcf3f6;
+    --muted: #c7aeb8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: radial-gradient(circle at top, #2a0d1d, #0e060b 70%);
+    color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh; overflow-x: hidden;
+    padding: max(14px, env(safe-area-inset-top)) 16px max(90px, env(safe-area-inset-bottom));
+  }
+  canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+  .wrap { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; position: relative; z-index: 2; }
+
+  .tab-bar {
+    position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); left: 14px; right: 14px;
+    max-width: 460px; margin: 0 auto; z-index: 30;
+    background: rgba(24, 11, 19, 0.92); backdrop-filter: blur(22px);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 999px;
+    padding: 6px; display: flex; gap: 4px; box-shadow: 0 12px 36px rgba(0,0,0,0.55);
+  }
+  .tab-btn {
+    flex: 1; border: none; background: transparent; color: var(--muted);
+    padding: 10px 6px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: all .22s cubic-bezier(.34,1.56,.64,1);
+  }
+  .tab-btn.active { background: var(--ruby); color: #fff; transform: scale(1.02); }
+
+  .scene { display: none; flex-direction: column; gap: 14px; animation: dropIn .4s cubic-bezier(.22,1,.36,1); }
+  .scene.active { display: flex; }
+  @keyframes dropIn { from { opacity: 0; transform: translateY(18px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+    background: rgba(246,201,107,0.16); color: var(--gold);
+    border-radius: 999px; padding: 6px 14px; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+  }
+  .card {
+    background: var(--surface); backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 28px; padding: 20px;
+  }
+  h1 { margin: 8px 0 6px; font-size: 25px; line-height: 1.18; }
+  h2 { margin: 4px 0 6px; font-size: 20px; }
+  .sub { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+
+  .btn {
+    width: 100%; border: none; border-radius: 18px; padding: 15px 16px; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: transform .18s ease;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: linear-gradient(135deg, var(--ruby), #b82957); color: #fff; }
+  .btn-gold { background: linear-gradient(135deg, var(--gold), #d99b26); color: #241502; }
+  .btn-tonal { background: rgba(255,255,255,0.1); color: var(--text); }
+
+  /* Cake & Mic Blow Canvas */
+  canvas#cakeCanvas { width: 100%; height: 270px; display: block; border-radius: 22px; background: radial-gradient(circle at 50% 45%, #2b1323, #11060d); }
+  .mic-bar-wrap { height: 10px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; margin: 10px 0; }
+  .mic-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--pine), var(--gold), var(--ruby)); transition: width .06s linear; }
+
+  /* Live Camera Polaroid Booth */
+  .booth-stage {
+    position: relative; width: 100%; aspect-ratio: 3/4; border-radius: 24px; overflow: hidden;
+    background: #1a0c15; display: flex; align-items: center; justify-content: center;
+  }
+  video#camVideo { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: none; }
+  .ar-overlay {
+    position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column;
+    justify-content: space-between; padding: 16px;
+  }
+  .ar-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--gold); text-shadow: 0 2px 8px rgba(0,0,0,0.7); }
+  .ar-bottom { text-align: center; font-size: 15px; font-weight: 800; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+  .countdown-num {
+    position: absolute; font-size: 76px; font-weight: 900; color: #fff;
+    text-shadow: 0 6px 30px rgba(255,92,138,0.9); display: none;
+  }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+
+  .polaroid-out {
+    background: #fffaf5; color: #201519; border-radius: 16px; padding: 12px 12px 20px;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.5); text-align: center; display: none;
+    animation: dropIn .5s cubic-bezier(.34,1.56,.64,1);
+  }
+  .polaroid-out img { width: 100%; border-radius: 10px; display: block; }
+  .polaroid-cap { margin-top: 10px; font-weight: 700; font-size: 14px; color: #982b4b; }
+
+  /* Drive Gallery Grid */
+  .drive-frame {
+    width: 100%; aspect-ratio: 4/5; border-radius: 22px; overflow: hidden;
+    background: #1c0e17; position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  .drive-frame img { width: 100%; height: 100%; object-fit: cover; transition: opacity .45s ease; }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <!-- SCENE 1: BLOW 6 CANDLES WITH LIVE MICROPHONE -->
+  <section class="scene active" id="scene-candles">
+    <div class="card">
+      <div class="pill">🕯️ Especial 22 Dic · 6 Meses WAO</div>
+      <h1>Sopla las 6 Velas de Nuestro Amor 🎂</h1>
+      <p class="sub">Activa tu micrófono, pide un deseo para nosotros y <strong>sopla fuerte hacia tu Pixel 8 Pro</strong> para apagar las 6 velitas en tiempo real.</p>
+    </div>
+
+    <div class="card">
+      <canvas id="cakeCanvas"></canvas>
+      <div class="mic-bar-wrap"><div class="mic-bar" id="micBar"></div></div>
+      <div id="candleStatus" style="font-size:13px;color:var(--gold);font-weight:700;text-align:center;margin-bottom:12px">
+        🔥 6 velitas encendidas · ¡Toca abajo para encender el micrófono!
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary" id="micStartBtn">🎤 Activar Micrófono y Soplar</button>
+      </div>
+      <button class="btn btn-tonal" id="manualBlowBtn" style="margin-top:8px">💨 O toca aquí para soplar sin micrófono</button>
+    </div>
+  </section>
+
+  <!-- SCENE 2: LIVE FRONT CAMERA POLAROID BOOTH -->
+  <section class="scene" id="scene-booth">
+    <div class="card">
+      <div class="pill">📸 Cabina Polaroid · 6 Meses</div>
+      <h1>Tómate tu Polaroid del 22 Dic ✨</h1>
+      <p class="sub">Abre la cámara en vivo con filtro dorado y corazones flotantes para guardar un recuerdo instantáneo de hoy.</p>
+    </div>
+
+    <div class="card">
+      <div class="booth-stage" id="boothStage">
+        <div id="camPlaceholder" style="text-align:center;padding:24px;color:var(--muted)">
+          <div style="font-size:48px">📸💖</div>
+          <p style="margin-top:8px">Toca «Encender Cámara» para abrir tu cabina Polaroid 6 Meses</p>
+        </div>
+        <video id="camVideo" autoplay playsinline muted></video>
+        <div class="ar-overlay">
+          <div class="ar-top"><span>👑 FRANCIS &amp; DARÍO</span><span>22 DIC · 6M</span></div>
+          <div class="ar-bottom">✨ 6 Meses de Amor · PixelLove ✨</div>
+        </div>
+        <div class="countdown-num" id="countdownNum">3</div>
+        <div class="flash" id="camFlash"></div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-primary" id="startCamBtn">📸 Encender Cámara</button>
+        <button class="btn btn-gold" id="snapBtn" style="display:none">✨ Tomar Foto (3s)</button>
+      </div>
+
+      <div class="polaroid-out" id="polaroidOut" style="margin-top:14px">
+        <img id="polaroidImg" alt="Polaroid 6 Meses" />
+        <div class="polaroid-cap">Francis &amp; Darío · 6 Meses · 22 Dic 2026 💜</div>
+        <a id="downloadLink" download="PixelLove-6Meses-Polaroid.png" style="display:block;margin-top:10px;text-decoration:none">
+          <button class="btn btn-primary" type="button">⬇️ Guardar Polaroid en mi Pixel</button>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: GOOGLE DRIVE LIVE GALLERY & 6-MONTH LETTER -->
+  <section class="scene" id="scene-letter">
+    <div class="card">
+      <div class="pill">☁️ Google Drive &amp; Carta 22 Dic</div>
+      <h1>Lo Mejor de Estos 6 Meses 💜</h1>
+      <div class="drive-frame" id="driveFrame" style="margin-top:12px">
+        <img id="driveSlideImg" alt="Recuerdo" style="display:none" />
+        <div id="driveEmpty" style="text-align:center;padding:24px;color:var(--muted)">
+          <div style="font-size:42px">☁️💖</div>
+          <p>Aquí brillarán automáticamente todas las fotos que Darío conecte desde su carpeta de Google Drive.</p>
+        </div>
+      </div>
+      <div id="driveNav" style="display:none;margin-top:10px;gap:8px">
+        <button class="btn btn-tonal" id="prevDriveBtn">‹ Anterior</button>
+        <button class="btn btn-tonal" id="nextDriveBtn">Siguiente ›</button>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:rgba(246,201,107,0.38)">
+      <h2>Para ti, por nuestro 22 de diciembre 💌</h2>
+      <p class="sub" style="color:#f6e9ee">Perdóname si el 22 se me pasó en el corre-corre, mi amor, pero jamás se me pasa lo mucho que significas para mí. Cada mes contigo es un regalo gigante.</p>
+      <p class="sub" style="color:#f6e9ee;margin-top:10px">Gracias por estos 6 meses de risas, abrazos, complicidad, jueves creativos y sueños compartidos. ¡Vamos por toda una vida juntos!</p>
+      <p style="font-style:italic;color:var(--ruby);font-weight:700;margin:12px 0 0">Con todo mi corazón, Darío 💜</p>
+    </div>
+  </section>
+</div>
+
+<nav class="tab-bar">
+  <button class="tab-btn active" data-tab="candles">🕯️ Velas Mic</button>
+  <button class="tab-btn" data-tab="booth">📸 Polaroid</button>
+  <button class="tab-btn" data-tab="letter">💌 Fotos &amp; Carta</button>
+</nav>
+
+<script>
+(() => {
+  // Tab Switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('scene-' + btn.dataset.tab).classList.add('active');
+      if (navigator.vibrate) navigator.vibrate(12);
+    });
+  });
+
+  // Confetti FX Engine
+  const fx = document.getElementById('fx'), fctx = fx.getContext('2d');
+  let FW, FH, confetti = [];
+  function rFx() { FW = fx.width = window.innerWidth; FH = fx.height = window.innerHeight; }
+  window.addEventListener('resize', rFx); rFx();
+  function burst(n = 110) {
+    const cols = ['#ff5c8a', '#f6c967', '#5ad19d', '#ffffff', '#ffd1dc'];
+    for (let i = 0; i < n; i++) {
+      confetti.push({
+        x: FW * (0.2 + Math.random() * 0.6), y: FH * 0.36,
+        vx: (Math.random() - 0.5) * 12, vy: -5 - Math.random() * 10,
+        g: 0.24, r: 4 + Math.random() * 5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.25,
+        c: cols[i % cols.length], life: 1
+      });
+    }
+  }
+  (function fxLoop() {
+    fctx.clearRect(0, 0, FW, FH);
+    for (let i = confetti.length - 1; i >= 0; i--) {
+      const p = confetti[i];
+      p.x += p.vx; p.y += p.vy; p.vy += p.g; p.rot += p.vr; p.life -= 0.008;
+      if (p.life <= 0) { confetti.splice(i, 1); continue; }
+      fctx.save(); fctx.globalAlpha = p.life; fctx.translate(p.x, p.y); fctx.rotate(p.rot);
+      fctx.fillStyle = p.c; fctx.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r); fctx.restore();
+    }
+    requestAnimationFrame(fxLoop);
+  })();
+
+  // Audio synth chimes
+  let aCtx;
+  function chime(f) {
+    try {
+      if (!aCtx) aCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (aCtx.state === 'suspended') aCtx.resume();
+      const o = aCtx.createOscillator(), g = aCtx.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.09, aCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, aCtx.currentTime + 0.45);
+      o.connect(g); g.connect(aCtx.destination); o.start(); o.stop(aCtx.currentTime + 0.46);
+    } catch (_) {}
+  }
+
+  // ── 1. 6 CANDLES + LIVE MICROPHONE BLOW DETECTOR ──
+  const cCan = document.getElementById('cakeCanvas'), cCtx = cCan.getContext('2d');
+  let CW, CH;
+  function resizeCake() {
+    const rect = cCan.getBoundingClientRect();
+    CW = cCan.width = Math.max(300, rect.width * 2);
+    CH = cCan.height = 540;
+  }
+  resizeCake();
+  const candles = Array.from({ length: 6 }, (_, i) => ({
+    lit: true, health: 100, smoke: [], xFrac: 0.22 + i * 0.112
+  }));
+  let windStrength = 0;
+
+  function blowPower(amount) {
+    windStrength = Math.min(1, windStrength + amount * 0.4);
+    let remaining = 0;
+    candles.forEach(c => {
+      if (!c.lit) return;
+      c.health -= amount * (14 + Math.random() * 14);
+      if (c.health <= 0) {
+        c.lit = false;
+        for (let k = 0; k < 10; k++) {
+          c.smoke.push({ x: c.xFrac * CW, y: CH * 0.34, vx: (Math.random()-0.5)*1.6, vy: -1.5 - Math.random()*2, life: 1 });
+        }
+        chime(523 + Math.random() * 400);
+      } else {
+        remaining++;
+      }
+    });
+    if (remaining === 0 && !candles._celebrated) {
+      candles._celebrated = true;
+      document.getElementById('candleStatus').textContent = '🎉 ¡DESEO PEDIDO! ¡Felices 6 Meses, mi Reyna hermosa! 💜';
+      burst(160);
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => setTimeout(() => chime(f), idx * 140));
+      if (navigator.vibrate) navigator.vibrate([30, 50, 40]);
+    } else if (remaining > 0) {
+      document.getElementById('candleStatus').textContent = `💨 ¡Sigue soplando! Quedan ${remaining} velitas encendidas`;
+    }
+  }
+
+  document.getElementById('manualBlowBtn').addEventListener('click', () => blowPower(0.85));
+
+  document.getElementById('micStartBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('micStartBtn');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      btn.textContent = '🎤 ¡Micrófono activo! Sopla hacia el cel 💨';
+      btn.disabled = true;
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      function listen() {
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i];
+        const avg = sum / data.length;
+        const pct = Math.min(100, Math.round((avg / 85) * 100));
+        document.getElementById('micBar').style.width = pct + '%';
+        if (avg > 34) blowPower((avg - 30) / 55);
+        if (!candles._celebrated) requestAnimationFrame(listen);
+        else stream.getTracks().forEach(t => t.stop());
+      }
+      listen();
+    } catch (e) {
+      document.getElementById('candleStatus').textContent = 'Usa el botón de soplar abajo (o activa el permiso de micrófono)';
+    }
+  });
+
+  (function cakeLoop(t) {
+    windStrength *= 0.9;
+    cCtx.clearRect(0, 0, CW, CH);
+    // Cake base
+    cCtx.fillStyle = '#f8d7e0';
+    cCtx.beginPath(); cCtx.roundRect(CW * 0.14, CH * 0.56, CW * 0.72, CH * 0.32, 34); cCtx.fill();
+    // Frosting drip
+    cCtx.fillStyle = '#ff5c8a';
+    cCtx.beginPath(); cCtx.roundRect(CW * 0.14, CH * 0.56, CW * 0.72, CH * 0.11, 28); cCtx.fill();
+    // Gold banner on cake
+    cCtx.fillStyle = '#982b4b';
+    cCtx.font = 'bold 34px -apple-system, sans-serif';
+    cCtx.textAlign = 'center';
+    cCtx.fillText('6 MESES · FRANCIS & DARÍO', CW * 0.5, CH * 0.78);
+
+    // 6 Candles
+    candles.forEach((c, idx) => {
+      const cx = c.xFrac * CW, cy = CH * 0.56;
+      cCtx.fillStyle = idx % 2 ? '#f6c967' : '#ffffff';
+      cCtx.beginPath(); cCtx.roundRect(cx - 10, cy - 86, 20, 88, 8); cCtx.fill();
+      if (c.lit) {
+        const sway = Math.sin(t * 0.014 + idx) * (4 + windStrength * 22);
+        const h = 36 * (0.4 + 0.6 * (c.health / 100));
+        const g = cCtx.createRadialGradient(cx + sway, cy - 104, 4, cx + sway, cy - 104, 44);
+        g.addColorStop(0, 'rgba(255,245,180,0.95)');
+        g.addColorStop(0.5, 'rgba(255,150,60,0.55)');
+        g.addColorStop(1, 'rgba(255,92,138,0)');
+        cCtx.fillStyle = g;
+        cCtx.beginPath(); cCtx.arc(cx + sway, cy - 104, 44, 0, Math.PI * 2); cCtx.fill();
+
+        cCtx.fillStyle = '#fff4b8';
+        cCtx.beginPath();
+        cCtx.ellipse(cx + sway, cy - 102, 11, h * 0.55, sway * 0.02, 0, Math.PI * 2);
+        cCtx.fill();
+      }
+      for (let i = c.smoke.length - 1; i >= 0; i--) {
+        const s = c.smoke[i];
+        s.x += s.vx; s.y += s.vy; s.life -= 0.018;
+        if (s.life <= 0) { c.smoke.splice(i, 1); continue; }
+        cCtx.fillStyle = `rgba(230,220,235,${(s.life * 0.5).toFixed(2)})`;
+        cCtx.beginPath(); cCtx.arc(s.x, s.y, 10 * (1.4 - s.life), 0, Math.PI * 2); cCtx.fill();
+      }
+    });
+    requestAnimationFrame(cakeLoop);
+  })(0);
+
+  // ── 2. LIVE FRONT CAMERA POLAROID BOOTH ──
+  const video = document.getElementById('camVideo');
+  let camStream = null;
+  document.getElementById('startCamBtn').addEventListener('click', async () => {
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+      video.srcObject = camStream;
+      video.style.display = 'block';
+      document.getElementById('camPlaceholder').style.display = 'none';
+      document.getElementById('startCamBtn').style.display = 'none';
+      document.getElementById('snapBtn').style.display = 'block';
+    } catch (e) {
+      document.getElementById('camPlaceholder').innerHTML = '<div style="font-size:36px">⚠️</div><p>Permite acceso a la cámara cuando Android te lo pregunte para usar la Cabina Polaroid.</p>';
+    }
+  });
+
+  document.getElementById('snapBtn').addEventListener('click', () => {
+    const cd = document.getElementById('countdownNum');
+    let n = 3;
+    cd.style.display = 'block';
+    cd.textContent = n;
+    chime(660);
+    const iv = setInterval(() => {
+      n--;
+      if (n > 0) {
+        cd.textContent = n; chime(660);
+      } else {
+        clearInterval(iv);
+        cd.style.display = 'none';
+        // Shutter flash
+        const fl = document.getElementById('camFlash');
+        fl.style.opacity = '1';
+        setTimeout(() => fl.style.opacity = '0', 180);
+        chime(1046.5);
+        burst(70);
+
+        // Render Polaroid onto offscreen canvas
+        const out = document.createElement('canvas');
+        out.width = 900; out.height = 1120;
+        const octx = out.getContext('2d');
+        octx.fillStyle = '#fffaf5';
+        octx.fillRect(0, 0, out.width, out.height);
+        // Mirror front camera nicely
+        octx.save();
+        octx.translate(out.width - 45, 45);
+        octx.scale(-1, 1);
+        const vw = video.videoWidth || 640, vh = video.videoHeight || 800;
+        const targetW = 810, targetH = 880;
+        const sr = vw / vh, dr = targetW / targetH;
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (sr > dr) { sw = vh * dr; sx = (vw - sw) / 2; }
+        else { sh = vw / dr; sy = (vh - sh) / 2; }
+        octx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH);
+        octx.restore();
+
+        // Warm gold caption stamp
+        octx.fillStyle = '#982b4b';
+        octx.font = 'bold 38px -apple-system, sans-serif';
+        octx.textAlign = 'center';
+        octx.fillText('Francis & Darío · 6 Meses 💜', 450, 1005);
+        octx.fillStyle = '#8b6e75';
+        octx.font = '600 26px -apple-system, sans-serif';
+        octx.fillText('22 de Diciembre 2026 · PixelLove', 450, 1055);
+
+        const dataUrl = out.toDataURL('image/png');
+        document.getElementById('polaroidImg').src = dataUrl;
+        document.getElementById('downloadLink').href = dataUrl;
+        document.getElementById('polaroidOut').style.display = 'block';
+      }
+    }, 900);
+  });
+
+  // ── 3. LIVE GOOGLE DRIVE PHOTOS INJECTED FROM ANDROID ──
+  let driveUrls = [];
+  let driveIdx = 0;
+  function loadDrivePhotos(list) {
+    if (!Array.isArray(list) || !list.length) return;
+    driveUrls = list;
+    driveIdx = 0;
+    const img = document.getElementById('driveSlideImg');
+    img.src = driveUrls[0];
+    img.style.display = 'block';
+    document.getElementById('driveEmpty').style.display = 'none';
+    if (driveUrls.length > 1) document.getElementById('driveNav').style.display = 'flex';
+  }
+  window.addEventListener('pixellove-drive-photos', e => loadDrivePhotos(e.detail));
+  if (window.__PIXELLOVE_DRIVE_PHOTOS__) loadDrivePhotos(window.__PIXELLOVE_DRIVE_PHOTOS__);
+
+  document.getElementById('prevDriveBtn').addEventListener('click', () => {
+    if (!driveUrls.length) return;
+    driveIdx = (driveIdx - 1 + driveUrls.length) % driveUrls.length;
+    document.getElementById('driveSlideImg').src = driveUrls[driveIdx];
+  });
+  document.getElementById('nextDriveBtn').addEventListener('click', () => {
+    if (!driveUrls.length) return;
+    driveIdx = (driveIdx + 1) % driveUrls.length;
+    document.getElementById('driveSlideImg').src = driveUrls[driveIdx];
+  });
+})();
+</script>
+</body>
+</html>

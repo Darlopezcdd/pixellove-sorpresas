@@ -3,234 +3,510 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Jueves #13 · Nuestra Primera Nochebuena</title>
+<title>Macro-Proyecto Navidad 2026 · Nochebuena Mágica</title>
 <style>
   :root {
-    --bg: #0a1410;
-    --surface: rgba(18, 34, 27, 0.82);
-    --pine: #2e8b64;
+    --bg: #07130e;
+    --surface: rgba(16, 35, 27, 0.88);
     --ruby: #e84664;
-    --gold: #f5c96b;
-    --text: #f7f4ef;
-    --muted: #b6c5bc;
+    --gold: #f6c967;
+    --pine: #4bd196;
+    --text: #faf6f0;
+    --muted: #b3c4ba;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
-    margin: 0; background: radial-gradient(circle at top, #152b22, #07100c 72%);
+    margin: 0; background: radial-gradient(circle at top, #183629, #06100c 72%);
     color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     min-height: 100vh; overflow-x: hidden;
-    padding: max(16px, env(safe-area-inset-top)) 16px max(34px, env(safe-area-inset-bottom));
+    padding: max(14px, env(safe-area-inset-top)) 16px max(96px, env(safe-area-inset-bottom));
   }
   canvas#snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
-  .wrap { max-width: 460px; margin: 0 auto; position: relative; z-index: 2; display: flex; flex-direction: column; gap: 16px; }
+  .wrap { max-width: 460px; margin: 0 auto; position: relative; z-index: 2; display: flex; flex-direction: column; gap: 14px; }
 
-  .top-row { display: flex; justify-content: space-between; align-items: center; }
-  .pill {
-    background: var(--surface); border: 1px solid rgba(245,201,107,0.28);
-    border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; color: var(--gold);
+  .dock {
+    position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); left: 10px; right: 10px;
+    max-width: 460px; margin: 0 auto; z-index: 30;
+    background: rgba(11, 24, 18, 0.95); backdrop-filter: blur(22px);
+    border: 1px solid rgba(246,201,107,0.22); border-radius: 999px;
+    padding: 6px; display: flex; gap: 3px; box-shadow: 0 12px 38px rgba(0,0,0,0.62);
   }
-  .btn-icon {
-    background: var(--surface); border: 1px solid rgba(255,255,255,0.12);
-    color: var(--text); border-radius: 999px; padding: 7px 12px; font-size: 13px; cursor: pointer;
+  .dock button {
+    flex: 1; border: none; background: transparent; color: var(--muted);
+    padding: 9px 2px; border-radius: 999px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+    transition: all .22s cubic-bezier(.34,1.56,.64,1);
   }
+  .dock button.active { background: linear-gradient(135deg, var(--ruby), #a82042); color: #fff; }
 
-  .hero {
+  .tab { display: none; flex-direction: column; gap: 14px; animation: pop .38s cubic-bezier(.22,1,.36,1); }
+  .tab.active { display: flex; }
+  @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  .card {
     background: var(--surface); backdrop-filter: blur(18px);
-    border: 1px solid rgba(245,201,107,0.22); border-radius: 28px; padding: 20px; text-align: center;
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 28px; padding: 20px;
   }
-  h1 { margin: 6px 0 6px; font-size: 24px; line-height: 1.2; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+    background: rgba(246,201,107,0.16); color: var(--gold);
+    border-radius: 999px; padding: 6px 14px; font-size: 11px; font-weight: 700; letter-spacing: .07em;
+  }
+  h1 { margin: 8px 0 6px; font-size: 23px; line-height: 1.2; }
   .sub { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
-
-  /* Interactive Tree Canvas */
-  .tree-card {
-    background: linear-gradient(180deg, rgba(16,35,28,0.88), rgba(10,20,16,0.92));
-    border: 1px solid rgba(255,255,255,0.1); border-radius: 28px; padding: 16px; text-align: center;
+  .btn {
+    width: 100%; border: none; border-radius: 18px; padding: 14px 16px; font-size: 14px; font-weight: 700; cursor: pointer;
   }
-  svg#treeSvg { width: 100%; max-width: 310px; height: auto; display: block; margin: 0 auto; cursor: pointer; }
-  .ornament { cursor: pointer; transition: transform .25s cubic-bezier(.34,1.56,.64,1); transform-box: fill-box; transform-origin: center; }
-  .ornament:active { transform: scale(1.3); }
+  .btn:active { transform: scale(0.96); }
+  .btn-ruby { background: linear-gradient(135deg, var(--ruby), #a82042); color: #fff; }
+  .btn-gold { background: linear-gradient(135deg, var(--gold), #d69622); color: #241502; }
+  .btn-tonal { background: rgba(255,255,255,0.1); color: var(--text); }
 
-  /* 6 Gifts Grid */
-  .gifts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .gift {
-    background: var(--surface); border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 22px; padding: 16px 14px; text-align: center; cursor: pointer;
-    transition: transform .2s ease, border-color .25s ease, background .25s ease;
-  }
-  .gift:active { transform: scale(0.96); }
-  .gift.opened { border-color: rgba(245,201,107,0.6); background: rgba(36, 56, 44, 0.85); }
-  .gift-ico { font-size: 28px; }
-  .gift-t { font-size: 14px; font-weight: 700; margin-top: 6px; }
-  .gift-d { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+  svg#treeSvg { width: 100%; max-width: 290px; display: block; margin: 0 auto; }
+  .orn { cursor: pointer; transition: transform .22s cubic-bezier(.34,1.56,.64,1); transform-box: fill-box; transform-origin: center; }
+  .orn:active { transform: scale(1.35); }
 
-  .letter-card {
-    background: linear-gradient(160deg, #22141a, #140d10);
-    border: 1px solid rgba(232,70,100,0.4); border-radius: 28px; padding: 22px 20px;
+  .gifts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .gbox {
+    background: linear-gradient(160deg, #1c3a2d, #11241c); border: 1px solid rgba(246,201,107,0.22);
+    border-radius: 22px; padding: 15px 12px; text-align: center; cursor: pointer;
   }
-  .letter-card h2 { margin: 4px 0 10px; font-size: 20px; color: var(--gold); }
-  .letter-card p { font-size: 14.5px; line-height: 1.65; color: #f6eaee; margin: 0 0 10px; }
+  .gbox.shake { animation: shake .32s ease; }
+  @keyframes shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-7deg) scale(1.06)} 75%{transform:rotate(7deg) scale(1.06)} }
+  .gbox.open { border-color: var(--gold); background: linear-gradient(160deg, #2b1a23, #171018); }
+
+  .cinema {
+    width: 100%; aspect-ratio: 4/5; border-radius: 24px; overflow: hidden;
+    background: #0d1d17; position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  .cinema img, .cinema video { width: 100%; height: 100%; object-fit: cover; }
+  .cinema video { transform: scaleX(-1); display: none; }
+
+  /* Parchment Signature Pad + PDF Promise */
+  .parchment {
+    background: linear-gradient(175deg, #fffaf0, #f7ebd4); color: #2a181d;
+    border: 2px solid #d6a447; border-radius: 24px; padding: 22px 18px;
+  }
+  .parchment h2 { margin: 4px 0 8px; font-size: 21px; color: #8c1e3e; text-align: center; }
+  .parchment p { font-size: 13.5px; line-height: 1.6; color: #3d272c; margin: 0 0 10px; }
+  .sig-pad-wrap {
+    background: #ffffff; border: 1.5px dashed #b98a35; border-radius: 16px;
+    overflow: hidden; margin: 12px 0 8px; position: relative; touch-action: none;
+  }
+  canvas#sigCanvas { width: 100%; height: 150px; display: block; touch-action: none; }
+  .coupon-row {
+    background: rgba(246,201,107,0.12); border: 1px solid rgba(246,201,107,0.35);
+    border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+  }
 </style>
 </head>
 <body>
 <canvas id="snow"></canvas>
 <div class="wrap">
-  <div class="top-row">
-    <div class="pill">🎄 Jueves #13 · 24 Dic</div>
-    <button class="btn-icon" id="musicBtn">🎵 Villancico</button>
-  </div>
+  <!-- TAB 1: TREE + VOICE BLIZZARD -->
+  <section class="tab active" id="tab-tree">
+    <div class="card">
+      <div class="pill">🎄 MACRO-PROYECTO NAVIDAD · 24 DIC</div>
+      <h1>Nochebuena Mágica Contigo ✨</h1>
+      <p class="sub">Toca las 12 esferas para encender nuestro árbol con música, o activa el micrófono y <strong>sopla o di «Te amo»</strong> para desatar una tormenta de nieve dorada.</p>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-gold" id="carolBtn">🎵 Villancico</button>
+        <button class="btn btn-ruby" id="voiceSnowBtn">🎤 Nieve con Voz</button>
+      </div>
+    </div>
 
-  <div class="hero">
-    <h1>Nuestra Primera Nochebuena</h1>
-    <p class="sub">Toca las esferas de nuestro árbol para encenderlo con música, y abre los 6 regalos navideños que guardé para ti.</p>
-  </div>
+    <div class="card" style="text-align:center">
+      <div id="treeLabel" style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:8px">⭐ Toca las 12 esferas (0/12)</div>
+      <svg id="treeSvg" viewBox="0 0 300 330">
+        <defs><filter id="gl"><feGaussianBlur stdDeviation="4.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <rect x="132" y="274" width="36" height="42" rx="8" fill="#5e391f"/>
+        <polygon points="150,42 74,142 226,142" fill="#1d6143"/>
+        <polygon points="150,92 52,208 248,208" fill="#165237"/>
+        <polygon points="150,148 30,278 270,278" fill="#10422b"/>
+        <text id="starTop" x="150" y="44" text-anchor="middle" font-size="38" opacity="0.32" filter="url(#gl)">⭐</text>
+        <g id="ornLayer"></g>
+      </svg>
+    </div>
+  </section>
 
-  <!-- Interactive Christmas Tree -->
-  <div class="tree-card">
-    <div style="font-size:12px;color:var(--gold);font-weight:700;margin-bottom:6px" id="treeStatus">✨ Toca las 9 esferas para encender la estrella (0/9)</div>
-    <svg id="treeSvg" viewBox="0 0 300 320">
-      <defs>
-        <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      </defs>
-      <!-- Trunk -->
-      <rect x="132" y="266" width="36" height="40" rx="8" fill="#5c3a21"/>
-      <!-- Tree Layers -->
-      <polygon points="150,48 72,146 228,146" fill="#1b593e"/>
-      <polygon points="150,96 52,206 248,206" fill="#174f36"/>
-      <polygon points="150,148 34,270 266,270" fill="#12422d"/>
-      <!-- Garland lines -->
-      <path d="M98,132 Q150,152 202,132" fill="none" stroke="rgba(245,201,107,0.35)" stroke-width="2" stroke-dasharray="4 4"/>
-      <path d="M74,192 Q150,218 226,192" fill="none" stroke="rgba(245,201,107,0.35)" stroke-width="2" stroke-dasharray="4 4"/>
-      <path d="M56,248 Q150,276 244,248" fill="none" stroke="rgba(245,201,107,0.35)" stroke-width="2" stroke-dasharray="4 4"/>
-      <!-- Top Star -->
-      <text id="topStar" x="150" y="48" text-anchor="middle" font-size="36" opacity="0.35" filter="url(#glow)">⭐</text>
-      <!-- 9 Interactive Ornaments -->
-      <g id="ornaments"></g>
-    </svg>
-  </div>
+  <!-- TAB 2: PROMESA DE AMOR CON FIRMA + DESCARGA PDF -->
+  <section class="tab" id="tab-promise">
+    <div class="parchment">
+      <div style="text-align:center;font-size:11px;font-weight:800;letter-spacing:.1em;color:#9a6b15">ACTA OFICIAL · NOCHEBUENA 24 DE DICIEMBRE 2026</div>
+      <h2>✍️ Promesa de Amor Eterno</h2>
+      <p>Yo, <strong>Darío</strong>, te prometo hoy en nuestra primera Navidad juntos cuidarte con respeto, escucharte con paciencia, celebrar cada logro tuyo como futura psicóloga, nunca dejarte sin detalles y elegirte cada día con el mismo amor de siempre.</p>
+      <p>Y yo, <strong>Francis</strong>, firmo esta promesa navideña para guardar nuestro pacto de amor, risas, apoyo mutuo y mil aventuras juntos durante todo 2027 y siempre.</p>
 
-  <!-- 6 Unwrappable Christmas Gifts -->
-  <div style="font-size:13px;font-weight:700;color:var(--gold);letter-spacing:.06em;text-transform:uppercase">🎁 Abre tus 6 regalos de Nochebuena</div>
-  <div class="gifts-grid" id="giftsGrid"></div>
+      <div style="font-size:11px;font-weight:700;color:#8c1e3e;margin-top:10px">✍️ Firma aquí con tu dedo, mi Reyna:</div>
+      <div class="sig-pad-wrap">
+        <canvas id="sigCanvas" width="760" height="300"></canvas>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span style="font-size:11px;color:#6e555a">Firmado por Darío: <em>Darío 💜</em></span>
+        <button id="clearSigBtn" style="border:none;background:#ecdcc0;color:#4a2b32;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer">Borrar firma</button>
+      </div>
+      <button class="btn btn-ruby" id="downloadPdfBtn">📄 Firmar y Descargar Promesa en PDF</button>
+      <div id="pdfStatus" style="text-align:center;font-size:12px;color:#1e6a4c;font-weight:700;margin-top:8px"></div>
+    </div>
+  </section>
 
-  <!-- Midnight Letter -->
-  <div class="letter-card">
-    <div style="font-size:11px;font-weight:700;color:var(--ruby);letter-spacing:.08em">CARTA DE MEDIANOCHE · 24 DE DICIEMBRE</div>
-    <h2>Mi mejor regalo este año fuiste tú</h2>
-    <p>Mi Reyna hermosa, si alguien me preguntara qué le pedí a esta Navidad, la respuesta sería muy fácil: nada más que seguir caminando de tu mano, riéndonos juntos y cuidando este amor tan bonito que construimos desde enero.</p>
-    <p>Gracias por llenar mi 2026 de luz, de paz y de momentos que no cambiaría por nada. ¡Feliz Nochebuena, mi amor!</p>
-    <p style="font-style:italic;color:var(--ruby);font-weight:600;margin:0">Siempre tuyo, Darío 🎄💜</p>
-  </div>
+  <!-- TAB 3: GIFT DROPS + COMBO DE 5 CUPONES NAVIDEÑOS -->
+  <section class="tab" id="tab-gifts">
+    <div class="card">
+      <div class="pill">🎟️ COMBO NAVIDEÑO · 5 CUPONES + 6 REGALOS</div>
+      <h1>Combo de Cupones de Navidad 🎁</h1>
+      <p class="sub">Además de tus 6 cajitas abribles, este 24 de diciembre se activó automáticamente un <strong>Combo de 5 Cupones Navideños</strong> en tu Cartera de Cupones de PixelLove:</p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+        <div class="coupon-row"><span style="font-size:24px">🍽️</span><div><strong>Cena Navideña VIP donde tú elijas</strong><div style="font-size:12px;color:var(--muted)">COMBO-NAV-01 · Ya en tu Cartera</div></div></div>
+        <div class="coupon-row"><span style="font-size:24px">💆‍♀️</span><div><strong>Tarde de Spa &amp; Masaje Relajante</strong><div style="font-size:12px;color:var(--muted)">COMBO-NAV-02 · Ya en tu Cartera</div></div></div>
+        <div class="coupon-row"><span style="font-size:24px">🛍️</span><div><strong>Vale por un Capricho / Regalo Sorpresa</strong><div style="font-size:12px;color:var(--muted)">COMBO-NAV-03 · Ya en tu Cartera</div></div></div>
+        <div class="coupon-row"><span style="font-size:24px">🎬</span><div><strong>Noche de Cine, Postres y Cobijita</strong><div style="font-size:12px;color:var(--muted)">COMBO-NAV-04 · Ya en tu Cartera</div></div></div>
+        <div class="coupon-row"><span style="font-size:24px">🚗</span><div><strong>Escapada Romántica de Inicio de Año</strong><div style="font-size:12px;color:var(--muted)">COMBO-NAV-05 · Ya en tu Cartera</div></div></div>
+      </div>
+    </div>
+    <div class="gifts" id="giftGrid"></div>
+  </section>
+
+  <!-- TAB 4: GOOGLE PHOTOS / DRIVE CINEMA + CHRISTMAS CAM -->
+  <section class="tab" id="tab-photos">
+    <div class="card">
+      <div class="pill">📸 ÁLBUM &amp; SELFIE NAVIDEÑA</div>
+      <h1>Nuestros Recuerdos &amp; Postal 🎄</h1>
+      <div class="cinema" style="margin-top:12px">
+        <img id="xmasDriveImg" alt="Foto" style="display:none" />
+        <video id="xmasVideo" autoplay playsinline muted></video>
+        <div id="xmasEmpty" style="text-align:center;padding:22px;color:var(--muted)">
+          <div style="font-size:44px">🎄📸</div>
+          <p>Enciende la cámara navideña abajo o disfruta las fotos conectadas por Darío desde Google Fotos / Drive.</p>
+        </div>
+        <div style="position:absolute;bottom:14px;left:14px;right:14px;text-align:center;font-weight:800;font-size:14px;color:var(--gold);text-shadow:0 2px 10px rgba(0,0,0,0.85)">
+          🎄 Feliz Navidad 2026 · Francis &amp; Darío ✨
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-tonal" id="nextXmasPhotoBtn" style="display:none">Siguiente ›</button>
+        <button class="btn btn-ruby" id="xmasCamBtn">📸 Selfie Navideña</button>
+      </div>
+      <button class="btn btn-gold" id="xmasSnapBtn" style="display:none;margin-top:8px">✨ Capturar Postal Navideña</button>
+      <a id="xmasDl" download="Navidad-2026-Francis-Dario.png" style="display:none;margin-top:10px;text-decoration:none">
+        <button class="btn btn-ruby" type="button">⬇️ Guardar Postal</button>
+      </a>
+    </div>
+  </section>
 </div>
+
+<nav class="dock">
+  <button class="active" data-t="tree">🎄 Árbol</button>
+  <button data-t="promise">✍️ Promesa</button>
+  <button data-t="gifts">🎟️ Combo</button>
+  <button data-t="photos">📸 Fotos</button>
+</nav>
 
 <script>
 (() => {
-  // Snow canvas
-  const canvas = document.getElementById('snow'), ctx = canvas.getContext('2d');
-  let W, H, flakes = [];
-  function resize() {
-    W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight;
-    flakes = Array.from({ length: 75 }, () => ({
+  document.querySelectorAll('.dock button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.dock button').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      document.getElementById('tab-' + b.dataset.t).classList.add('active');
+      if (navigator.vibrate) navigator.vibrate(12);
+    });
+  });
+
+  // 120Hz Snow + Voice Blizzard
+  const snow = document.getElementById('snow'), sctx = snow.getContext('2d');
+  let W, H, flakes = [], blizzard = 0;
+  function rSnow() {
+    W = snow.width = window.innerWidth; H = snow.height = window.innerHeight;
+    flakes = Array.from({ length: 100 }, (_, i) => ({
       x: Math.random() * W, y: Math.random() * H,
-      r: 1.2 + Math.random() * 2.8, vy: 0.4 + Math.random() * 1.1, vx: (Math.random() - 0.5) * 0.4
+      r: 1.2 + Math.random() * 2.8, vy: 0.45 + Math.random() * 1.1,
+      vx: (Math.random() - 0.5) * 0.45, gold: i % 5 === 0
     }));
   }
-  window.addEventListener('resize', resize); resize();
-  function snowLoop() {
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+  window.addEventListener('resize', rSnow); rSnow();
+  (function loop() {
+    blizzard *= 0.94;
+    sctx.clearRect(0, 0, W, H);
     for (const f of flakes) {
-      f.y += f.vy; f.x += f.vx;
+      f.y += f.vy * (1 + blizzard * 4); f.x += f.vx + blizzard * 5.2;
       if (f.y > H) { f.y = -4; f.x = Math.random() * W; }
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      if (f.x > W) f.x = 0;
+      sctx.fillStyle = f.gold ? 'rgba(246,201,107,0.82)' : 'rgba(255,255,255,0.65)';
+      sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); sctx.fill();
     }
-    requestAnimationFrame(snowLoop);
-  }
-  requestAnimationFrame(snowLoop);
+    requestAnimationFrame(loop);
+  })();
 
-  // Audio synth
-  let audioCtx;
-  function note(freq, dur = 0.45) {
+  let aCtx;
+  function note(freq, dur = 0.4) {
     try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      if (!aCtx) aCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (aCtx.state === 'suspended') aCtx.resume();
+      const o = aCtx.createOscillator(), g = aCtx.createGain();
       o.type = 'sine'; o.frequency.value = freq;
-      g.gain.setValueAtTime(0.08, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur + 0.02);
+      g.gain.setValueAtTime(0.08, aCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, aCtx.currentTime + dur);
+      o.connect(g); g.connect(aCtx.destination); o.start(); o.stop(aCtx.currentTime + dur + 0.02);
     } catch (_) {}
   }
 
-  document.getElementById('musicBtn').addEventListener('click', () => {
-    // Jingle Bells motif
-    const seq = [
-      [659.25, 0], [659.25, 220], [659.25, 440],
-      [659.25, 760], [659.25, 980], [659.25, 1200],
-      [659.25, 1520], [783.99, 1740], [523.25, 1960], [587.33, 2180], [659.25, 2400]
-    ];
-    seq.forEach(([f, ms]) => setTimeout(() => note(f, 0.35), ms));
+  document.getElementById('carolBtn').addEventListener('click', () => {
+    [[659.25,0],[659.25,210],[659.25,420],[659.25,740],[659.25,950],[659.25,1160],[659.25,1480],[783.99,1690],[523.25,1900],[587.33,2110],[659.25,2320]]
+      .forEach(([f, ms]) => setTimeout(() => note(f, 0.35), ms));
+    blizzard = 1.1;
   });
 
-  // 9 Interactive Ornaments
+  document.getElementById('voiceSnowBtn').addEventListener('click', async e => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      e.target.textContent = '❄️ ¡Habla o sopla ahora!';
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ctx.createMediaStreamSource(stream);
+      const an = ctx.createAnalyser(); an.fftSize = 256; src.connect(an);
+      const data = new Uint8Array(an.frequencyBinCount);
+      (function check() {
+        an.getByteFrequencyData(data);
+        const avg = data.reduce((a,b) => a + b, 0) / data.length;
+        if (avg > 28) blizzard = Math.min(2.2, blizzard + (avg - 24) / 40);
+        requestAnimationFrame(check);
+      })();
+    } catch (_) { blizzard = 1.8; }
+  });
+
+  // 12 Ornaments
   const ORNS = [
-    { x: 150, y: 105, c: '#ff5c8a', f: 523.25 },
-    { x: 120, y: 136, c: '#f5c96b', f: 587.33 },
-    { x: 180, y: 136, c: '#5ad19d', f: 659.25 },
-    { x: 150, y: 170, c: '#f5c96b', f: 698.46 },
-    { x: 102, y: 192, c: '#ff5c8a', f: 783.99 },
-    { x: 198, y: 192, c: '#7ee6ff', f: 880.00 },
-    { x: 86,  y: 244, c: '#f5c96b', f: 987.77 },
-    { x: 150, y: 238, c: '#ff5c8a', f: 1046.5 },
-    { x: 214, y: 244, c: '#5ad19d', f: 1174.66 }
+    [150,96,'#ff5c8a',523],[124,128,'#f6c967',587],[176,128,'#4bd196',659],
+    [150,158,'#f6c967',698],[102,184,'#ff5c8a',784],[198,184,'#7ee6ff',880],
+    [134,198,'#f6c967',932],[166,198,'#ff5c8a',987],[82,248,'#4bd196',1046],
+    [126,252,'#f6c967',1174],[174,252,'#ff5c8a',1318],[218,248,'#7ee6ff',1396]
   ];
-  const litOrns = new Set();
-  const group = document.getElementById('ornaments');
-  ORNS.forEach((o, i) => {
-    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    circle.setAttribute('cx', o.x); circle.setAttribute('cy', o.y); circle.setAttribute('r', '13');
-    circle.setAttribute('fill', '#284539'); circle.setAttribute('stroke', 'rgba(255,255,255,0.28)');
-    circle.setAttribute('stroke-width', '2'); circle.classList.add('ornament');
-    circle.addEventListener('click', () => {
-      litOrns.add(i);
-      circle.setAttribute('fill', o.c);
-      circle.setAttribute('filter', 'url(#glow)');
-      note(o.f, 0.5);
-      if (navigator.vibrate) navigator.vibrate(15);
-      document.getElementById('treeStatus').textContent =
-        litOrns.size === ORNS.length
-          ? '🌟 ¡Árbol encendido! ¡Feliz Nochebuena, mi amor!'
-          : `✨ Esferas encendidas (${litOrns.size}/${ORNS.length})`;
-      if (litOrns.size === ORNS.length) {
-        document.getElementById('topStar').setAttribute('opacity', '1');
-        setTimeout(() => note(1046.5, 0.7), 100);
-        setTimeout(() => note(1318.5, 0.8), 260);
+  const lit = new Set(), layer = document.getElementById('ornLayer');
+  ORNS.forEach(([x,y,c,f], i) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    el.setAttribute('cx', x); el.setAttribute('cy', y); el.setAttribute('r', '12');
+    el.setAttribute('fill', '#224536'); el.setAttribute('stroke', 'rgba(255,255,255,0.3)');
+    el.setAttribute('stroke-width', '2'); el.classList.add('orn');
+    el.addEventListener('click', () => {
+      lit.add(i); el.setAttribute('fill', c); el.setAttribute('filter', 'url(#gl)');
+      note(f, 0.45); blizzard = Math.min(1.6, blizzard + 0.35);
+      if (navigator.vibrate) navigator.vibrate(14);
+      document.getElementById('treeLabel').textContent = lit.size === 12
+        ? '🌟 ¡Árbol Completo! ¡Feliz Nochebuena, mi amor!'
+        : `⭐ Esferas encendidas (${lit.size}/12)`;
+      if (lit.size === 12) document.getElementById('starTop').setAttribute('opacity', '1');
+    });
+    layer.appendChild(el);
+  });
+
+  // ── SIGNATURE PAD + PURE BINARY PDF-1.4 GENERATOR ──
+  const sigCan = document.getElementById('sigCanvas'), sigCtx = sigCan.getContext('2d');
+  sigCtx.strokeStyle = '#8c1e3e'; sigCtx.lineWidth = 6; sigCtx.lineCap = 'round'; sigCtx.lineJoin = 'round';
+  let drawing = false, hasSigned = false;
+  function sigPos(e) {
+    const r = sigCan.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (sigCan.width / r.width), y: (e.clientY - r.top) * (sigCan.height / r.height) };
+  }
+  sigCan.addEventListener('pointerdown', e => {
+    drawing = true; hasSigned = true;
+    const p = sigPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y);
+  });
+  sigCan.addEventListener('pointermove', e => {
+    if (!drawing) return;
+    const p = sigPos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke();
+  });
+  window.addEventListener('pointerup', () => drawing = false);
+  document.getElementById('clearSigBtn').addEventListener('click', () => {
+    sigCtx.clearRect(0, 0, sigCan.width, sigCan.height); hasSigned = false;
+  });
+
+  // Builds a genuine binary PDF-1.4 wrapping a high-res A4 certificate JPEG with Francis's real signature!
+  function buildPdfFromJpegBase64(jpegB64, imgW, imgH) {
+    const binStr = atob(jpegB64);
+    const jpegBytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) jpegBytes[i] = binStr.charCodeAt(i);
+
+    const enc = s => new TextEncoder().encode(s);
+    const parts = [];
+    const offsets = [0];
+    let pos = 0;
+    function push(u8) { parts.push(u8); pos += u8.length; }
+    function pushStr(s) { push(enc(s)); }
+
+    pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+    // 1: Catalog
+    offsets.push(pos); pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    // 2: Pages
+    offsets.push(pos); pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    // 3: Page (A4 595 x 842 pt)
+    offsets.push(pos); pushStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+    // 4: JPEG XObject
+    offsets.push(pos);
+    pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+    push(jpegBytes);
+    pushStr('\nendstream\nendobj\n');
+    // 5: Draw full page
+    const drawCmd = 'q\n595 0 0 842 0 0 cm\n/Im0 Do\nQ\n';
+    offsets.push(pos);
+    pushStr(`5 0 obj\n<< /Length ${drawCmd.length} >>\nstream\n${drawCmd}endstream\nendobj\n`);
+    // xref
+    const xrefPos = pos;
+    pushStr(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+    for (let i = 1; i < offsets.length; i++) {
+      pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+    }
+    pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+    const total = new Uint8Array(pos);
+    let o = 0;
+    for (const p of parts) { total.set(p, o); o += p.length; }
+    let binary = '';
+    for (let i = 0; i < total.length; i++) binary += String.fromCharCode(total[i]);
+    return btoa(binary);
+  }
+
+  document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+    // Render crisp A4 parchment certificate onto offscreen canvas
+    const cert = document.createElement('canvas');
+    cert.width = 1190; cert.height = 1684;
+    const c = cert.getContext('2d');
+    c.fillStyle = '#fff9ef'; c.fillRect(0, 0, 1190, 1684);
+    c.strokeStyle = '#c8922e'; c.lineWidth = 14; c.strokeRect(48, 48, 1094, 1588);
+    c.strokeStyle = '#982b4b'; c.lineWidth = 3; c.strokeRect(72, 72, 1046, 1540);
+
+    c.textAlign = 'center';
+    c.fillStyle = '#9a6b15'; c.font = 'bold 28px sans-serif';
+    c.fillText('ACTA OFICIAL DE AMOR · NOCHEBUENA 24 DE DICIEMBRE 2026', 595, 180);
+    c.fillStyle = '#8c1e3e'; c.font = 'bold 64px serif';
+    c.fillText('Promesa de Amor Eterno', 595, 290);
+    c.fillStyle = '#c8922e'; c.font = 'bold 34px sans-serif';
+    c.fillText('Francis & Darío · 6 Meses y Primera Navidad Juntos', 595, 360);
+
+    const lines = [
+      'En esta Nochebuena mágica del 24 de diciembre de 2026,',
+      'celebrando nuestros 6 meses de historia y nuestra primera',
+      'Navidad juntos, dejamos por escrito nuestra promesa:',
+      '',
+      '• Cuidarnos siempre con respeto, ternura y paciencia.',
+      '• Celebrar cada logro tuyo como futura psicóloga brillante.',
+      '• Nunca dejar de sorprendernos, escucharnos y reír juntos.',
+      '• Elegirnos cada día en 2027 y en todos los años que vienen.',
+      '',
+      'Gracias por ser mi paz, mi alegría y mi mejor regalo de 2026.'
+    ];
+    c.fillStyle = '#2d1c20'; c.font = '34px serif';
+    lines.forEach((ln, idx) => c.fillText(ln, 595, 490 + idx * 58));
+
+    // Signature boxes
+    c.fillStyle = '#ffffff';
+    c.fillRect(140, 1140, 410, 210); c.fillRect(640, 1140, 410, 210);
+    c.strokeStyle = '#d6a447'; c.lineWidth = 3;
+    c.strokeRect(140, 1140, 410, 210); c.strokeRect(640, 1140, 410, 210);
+
+    // Darío signature
+    c.fillStyle = '#8c1e3e'; c.font = 'italic bold 60px serif';
+    c.fillText('Darío', 345, 1265);
+    // Francis live handwritten signature
+    if (hasSigned) {
+      c.drawImage(sigCan, 650, 1150, 390, 180);
+    } else {
+      c.fillStyle = '#8c1e3e'; c.font = 'italic bold 56px serif';
+      c.fillText('Francis', 845, 1265);
+    }
+
+    c.fillStyle = '#5a4347'; c.font = 'bold 26px sans-serif';
+    c.fillText('Firma de Darío', 345, 1395);
+    c.fillText('Firma de Francis', 845, 1395);
+
+    c.fillStyle = '#9a6b15'; c.font = 'bold 24px sans-serif';
+    c.fillText('Sellado con amor en PixelLove · 24 / 12 / 2026', 595, 1525);
+
+    const jpegDataUrl = cert.toDataURL('image/jpeg', 0.9);
+    const jpegB64 = jpegDataUrl.split(',')[1];
+    const pdfB64 = buildPdfFromJpegBase64(jpegB64, cert.width, cert.height);
+
+    const status = document.getElementById('pdfStatus');
+    if (window.PixelLovePdfBridge && typeof window.PixelLovePdfBridge.savePdf === 'function') {
+      window.PixelLovePdfBridge.savePdf(pdfB64, 'Promesa-De-Amor-Navidad-2026.pdf');
+      status.textContent = '✓ ¡PDF guardado en Descargas de tu Pixel! 📄💜';
+    } else {
+      const link = document.createElement('a');
+      link.href = 'data:application/pdf;base64,' + pdfB64;
+      link.download = 'Promesa-De-Amor-Navidad-2026.pdf';
+      link.click();
+      status.textContent = '✓ ¡Promesa PDF descargada! 📄💜';
+    }
+    blizzard = 1.8;
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => note(f, 0.5), i * 120));
+  });
+
+  // 6 Shake-to-Open Gifts
+  const GIFTS = [
+    ['☕', 'Chocolate Caliente', 'Tarde de chocolate caliente, postre y lucecitas navideñas.'],
+    ['👑', 'Día de Reina 6M', 'Por nuestro 22 + 24 Dic: tú eliges el plan entero.'],
+    ['🎬', 'Maratón Cobija', 'Películas navideñas, snacks ricos y abrazos infinitos.'],
+    ['💆‍♀️', 'Masaje VIP', 'Para que mi futura psicóloga descanse rico.'],
+    ['📸', 'Sesión Fotos 2027', 'Llenamos tus Historias y Widgets Pixel con fotos nuevas.'],
+    ['💌', 'Promesa Infinita', 'Seguir sorprendiéndote cada jueves de 2027.']
+  ];
+  const gGrid = document.getElementById('giftGrid');
+  GIFTS.forEach(([ico, title, desc], idx) => {
+    let taps = 0;
+    const d = document.createElement('div'); d.className = 'gbox';
+    d.innerHTML = `<div style="font-size:32px">🎁</div><div style="font-weight:700;margin-top:6px">Regalo #${idx+1}</div><div style="font-size:11px;color:var(--muted);margin-top:4px">Toca 3 veces</div>`;
+    d.addEventListener('click', () => {
+      if (d.classList.contains('open')) return;
+      taps++; d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
+      note(520 + taps * 120 + idx * 40, 0.25);
+      if (taps < 3) d.querySelector('div:last-child').textContent = `¡${3 - taps} más!`;
+      else {
+        d.classList.add('open');
+        d.innerHTML = `<div style="font-size:30px">${ico}</div><div style="font-weight:700;margin-top:6px;color:var(--gold)">${title}</div><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4">${desc}</div>`;
+        blizzard = 1.2;
       }
     });
-    group.appendChild(circle);
+    gGrid.appendChild(d);
   });
 
-  // 6 Gifts
-  const GIFTS = [
-    { ico: '☕', title: 'Chocolate caliente', msg: 'Cita navideña con chocolate caliente, postre y caminar viendo lucecitas.' },
-    { ico: '🤗', title: 'Abrazos infinitos', msg: 'Un abrazo largo de esos que reinician el alma cuando hace frío.' },
-    { ico: '🎬', title: 'Maratón navideño', msg: 'Películas con cobijita, palomitas y tus manos entrelazadas con las mías.' },
-    { ico: '📸', title: 'Foto de Navidad', msg: 'Nuestra nueva foto navideña favorita para estrenar el Widget de tu Pixel 8 Pro.' },
-    { ico: '💌', title: 'Promesa 2027', msg: 'Seguir sorprendiéndote cada jueves con el mismo amor del primer día.' },
-    { ico: '👑', title: 'Mi Reyna siempre', msg: 'Recordarte cada día lo orgulloso que estoy de la mujer increíble que eres.' }
-  ];
-  const grid = document.getElementById('giftsGrid');
-  GIFTS.forEach((g, idx) => {
-    const el = document.createElement('div');
-    el.className = 'gift';
-    el.innerHTML = `<div class="gift-ico">🎁</div><div class="gift-t">Regalo #${idx + 1}</div><div class="gift-d">Toca para abrir</div>`;
-    el.addEventListener('click', () => {
-      if (el.classList.contains('opened')) return;
-      el.classList.add('opened');
-      el.innerHTML = `<div class="gift-ico">${g.ico}</div><div class="gift-t">${g.title}</div><div class="gift-d">${g.msg}</div>`;
-      note(587 + idx * 75, 0.45);
-      if (navigator.vibrate) navigator.vibrate(18);
-    });
-    grid.appendChild(el);
+  // Google Photos / Drive Slideshow + Live Selfie Cam
+  let urls = [], uIdx = 0;
+  function initDrive(list) {
+    if (!Array.isArray(list) || !list.length) return;
+    urls = list; uIdx = 0;
+    const img = document.getElementById('xmasDriveImg');
+    img.src = urls[0]; img.style.display = 'block';
+    document.getElementById('xmasEmpty').style.display = 'none';
+    if (urls.length > 1) document.getElementById('nextXmasPhotoBtn').style.display = 'block';
+  }
+  window.addEventListener('pixellove-drive-photos', e => initDrive(e.detail));
+  if (window.__PIXELLOVE_DRIVE_PHOTOS__) initDrive(window.__PIXELLOVE_DRIVE_PHOTOS__);
+  document.getElementById('nextXmasPhotoBtn').addEventListener('click', () => {
+    if (!urls.length) return;
+    uIdx = (uIdx + 1) % urls.length;
+    document.getElementById('xmasDriveImg').src = urls[uIdx];
+  });
+
+  const xVid = document.getElementById('xmasVideo');
+  document.getElementById('xmasCamBtn').addEventListener('click', async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+      xVid.srcObject = stream; xVid.style.display = 'block';
+      document.getElementById('xmasDriveImg').style.display = 'none';
+      document.getElementById('xmasEmpty').style.display = 'none';
+      document.getElementById('xmasSnapBtn').style.display = 'block';
+    } catch (_) {}
+  });
+  document.getElementById('xmasSnapBtn').addEventListener('click', () => {
+    const out = document.createElement('canvas'); out.width = 900; out.height = 1120;
+    const c = out.getContext('2d');
+    c.fillStyle = '#0e241b'; c.fillRect(0,0,900,1120);
+    c.save(); c.translate(855, 45); c.scale(-1, 1);
+    c.drawImage(xVid, 0, 0, 810, 880); c.restore();
+    c.fillStyle = '#f6c967'; c.font = 'bold 38px sans-serif'; c.textAlign = 'center';
+    c.fillText('🎄 Feliz Navidad 2026 · Francis & Darío', 450, 1020);
+    const dl = document.getElementById('xmasDl');
+    dl.href = out.toDataURL('image/png'); dl.style.display = 'block';
+    note(880, 0.5); blizzard = 1.6;
   });
 })();
 </script>
